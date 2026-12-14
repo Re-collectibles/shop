@@ -3,6 +3,11 @@
    ============================================= */
 
 let allData = [];
+let PHOTOS = {};
+fetch("data/photos.json").then(r => r.ok ? r.json() : {}).then(j => { PHOTOS = j || {}; }).catch(() => {});
+function photoFor(item){ return PHOTOS[item.product_id_for_member] || PHOTOS[item.sku] || null; }
+function coverImg(item){ const ph = photoFor(item); if(!ph || !ph.cover) return ""; return `<img src="${ph.cover}" alt="Cover" loading="lazy" style="width:100%;border-radius:6px;margin-bottom:8px;">`; }
+function contentsImg(item){ const ph = photoFor(item); if(!ph || !ph.contents) return ""; return `<h3>Contents page</h3><img src="${ph.contents}" alt="Contents page" loading="lazy" style="width:100%;border-radius:6px;">`; }
 let top300 = [];
 let featured = [];
 let expandedItems = [];
@@ -202,6 +207,7 @@ function createFeaturedCard(item, index) {
 
   div.innerHTML = `
     <h2>${escapeHtml(title)}</h2>
+    ${coverImg(item)}
     <div class="truncated">${escapeHtml(truncated)}</div>
     <div class="show-more" role="button" tabindex="0">Read more</div>
     <div class="price">${formatPrice(item.start_price)}</div>
@@ -256,7 +262,9 @@ function renderExpandedList() {
     div.innerHTML = `
       <button class="close-btn" data-close-id="${encodeURIComponent(id)}">✕ Close</button>
       <h2>${escapeHtml(title)}</h2>
+      ${coverImg(item)}
       <p>${escapeHtml(body)}</p>
+      ${contentsImg(item)}
       <div class="price">${price}</div>
       <div class="stock-right">Stock: ${escapeHtml(stock)}</div>
     `;
@@ -303,6 +311,7 @@ function renderAllProducts(products) {
 
       div.innerHTML = `
         <h2>${escapeHtml(title)}</h2>
+        ${coverImg(p)}
         <div class="truncated">${escapeHtml(truncateText(body, 220))}</div>
         <div class="show-more" role="button" tabindex="0">Read more</div>
         <div class="price">${price}</div>
@@ -323,7 +332,9 @@ function renderAllProducts(products) {
         panel.innerHTML = `
           <button class="close-btn">✕ Close</button>
           <h2>${escapeHtml(title)}</h2>
+          ${coverImg(p)}
           <p>${escapeHtml(body)}</p>
+          ${contentsImg(p)}
           <div class="price">${price}</div>
           <div class="stock-right">Stock: ${escapeHtml(stock)}</div>
         `;
