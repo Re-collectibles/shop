@@ -116,7 +116,7 @@ function loadCatalogue(csvPath) {
       updateSearchCount(allData.length, false);
 
       top300 = [...allData].sort((a, b) => b.start_price - a.start_price).slice(0, 300);
-      featured = pickRandomUniqueFrom(top300, window.innerWidth > 1100 ? 6 : 5);
+      featured = pickRandomUniqueFrom(top300, 5);
 
       renderFeatured();
 
@@ -124,7 +124,7 @@ function loadCatalogue(csvPath) {
       renderAllProducts(orderedAllDisplay);
 
       rotationInterval = setInterval(() => {
-        featured = pickRandomUniqueFrom(top300, window.innerWidth > 1100 ? 6 : 5);
+        featured = pickRandomUniqueFrom(top300, 5);
         renderFeatured(true);
       }, 30000);
 
