@@ -136,8 +136,9 @@ function updateFeaturedSearching() {
   }
 }
       const searchTracker = window.ShopAnalytics?.createSearchTracker("full_catalogue");
-      searchInput.addEventListener("input", (e) => {
-        const query = e.target.value.trim().toLowerCase();
+      let searchDebounceTimer = null;
+function runSearch() {
+        const query = searchInput.value.trim().toLowerCase();
   updateFeaturedSearching();
         if (!query) {
           searchTracker?.cancel();
@@ -155,6 +156,10 @@ function updateFeaturedSearching() {
         renderAllProducts(orderedFiltered);
         updateSearchCount(filtered.length, true, query);
         searchTracker?.schedule(query, filtered.length);
+}
+searchInput.addEventListener("input", () => {
+  clearTimeout(searchDebounceTimer);
+  searchDebounceTimer = setTimeout(runSearch, 300);
       });
 
       searchInput.addEventListener("keydown", e => {
@@ -163,7 +168,8 @@ function updateFeaturedSearching() {
 
       document.getElementById("clear-search").addEventListener("click", () => {
         searchTracker?.cancel();
-        searchInput.value = "";
+        clearTimeout(searchDebounceTimer);
+  searchInput.value = "";
   updateFeaturedSearching();
         const orderedAllDisplay = orderCatalogue(allData);
         renderAllProducts(orderedAllDisplay);
