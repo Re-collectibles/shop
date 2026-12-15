@@ -58,6 +58,8 @@ function renderSaved(allData) {
   const items = saved.map((id) => byId.get(id)).filter(Boolean);
   if (countPage) countPage.textContent = items.length;
   if (countNav) countNav.textContent = items.length;
+    const totalStock = document.getElementById("total-stock");
+    if (totalStock) totalStock.textContent = items.length + " saved books";
   if (emptyMsg) emptyMsg.hidden = items.length !== 0;
   if (!list) return;
   list.innerHTML = items.map((item) => {
