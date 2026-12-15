@@ -7,6 +7,52 @@ let PHOTOS = {};
 fetch("data/photos.json").then(r => r.ok ? r.json() : {}).then(j => { PHOTOS = j || {}; }).catch(() => {});
 function photoFor(item){ return PHOTOS[item.product_id_for_member] || PHOTOS[item.sku] || null; }
 function coverImg(item){ const ph = photoFor(item); if(!ph || !ph.cover) return ""; return `<img class="shop-cover" src="${ph.cover}" alt="Cover" loading="lazy" style="width:100%;border-radius:6px;margin-bottom:8px;">`; }
+/* Card thumbnails (Dec 2026): 400px versions via wsrv.nl so cards load fast and use little data on mobile and desktop. Opened items still show the full-size photo. If the thumbnail service ever fails, the image falls back to the original full-size URL. To go back, use coverImg() on the cards again. */
+function thumbUrl(url){ if(!url) return url; const m = url.match(/storage\.googleapis\.com\/prod-photo-store-bucket\/(\d+)/); if(!m) return url; return "https://wsrv.nl/?url=ssl:storage.googleapis.com/prod-photo-store-bucket/" + m[1] + "&w=400&q=80&output=jpg"; }
+function coverThumbImg(item){ const ph = photoFor(item); if(!ph || !ph.cover) return ""; const t = thumbUrl(ph.cover); return `<img class="shop-cover" src="${t}" data-full="${ph.cover}" alt="Cover" loading="lazy" onerror="this.onerror=null;this.src=this.dataset.full;" style="width:100%;border-radius:6px;margin-bottom:8px;">`; }
+
+/* ---- Browse by subject (Dec 2026) ----
+   A subject matches when ANY of its words appears at the start of a word in
+   the title, subtitle or description (same matching as search). Macrons are
+   ignored, so "maori" also matches "Māori". Picking a subject lists its books
+   highest-price first instead of the usual random order, so browsing is
+   stable. Search still works on top of a picked subject. */
+const SUBJECTS = [
+  { group: "Islands" },
+  { id: "north-island", label: "North Island", words: ["northland","whangarei","bay of islands","kerikeri","kaikohe","kaitaia","russell","hokianga","cape reinga","auckland","waikato","hamilton","cambridge","te awamutu","matamata","huntly","morrinsville","raglan","coromandel","thames","whitianga","whangamata","bay of plenty","tauranga","rotorua","whakatane","opotiki","taupo","turangi","king country","te kuiti","taumarunui","taranaki","new plymouth","hawera","stratford","eltham","inglewood","waitara","whanganui","wanganui","manawatu","palmerston north","feilding","levin","foxton","dannevirke","taihape","hawke","napier","hastings","wairoa","waipukurau","havelock north","wairarapa","masterton","carterton","greytown","featherston","martinborough","wellington","porirua","hutt","kapiti","paraparumu","otaki"] },
+  { id: "south-island", label: "South Island", words: ["nelson","motueka","takaka","tasman","marlborough","blenheim","picton","kaikoura","canterbury","christchurch","timaru","ashburton","rangiora","akaroa","west coast","greymouth","westport","hokitika","reefton","otago","dunedin","queenstown","wanaka","alexandra","cromwell","oamaru","balclutha","southland","invercargill","gore","te anau","fiordland","milford"] },
+  { group: "North Island regions" },
+  { id: "northland", label: "Northland", words: ["northland","whangarei","bay of islands","kerikeri","kaikohe","kaitaia","russell","hokianga","cape reinga"] },
+  { id: "auckland", label: "Auckland", words: ["auckland"] },
+  { id: "waikato", label: "Waikato", words: ["waikato","hamilton","cambridge","te awamutu","matamata","huntly","morrinsville","raglan"] },
+  { id: "coromandel", label: "Coromandel", words: ["coromandel","thames","whitianga","whangamata"] },
+  { id: "bay-of-plenty", label: "Bay of Plenty", words: ["bay of plenty","tauranga","rotorua","whakatane","opotiki"] },
+  { id: "taupo", label: "Taupo", words: ["taupo","turangi"] },
+  { id: "king-country", label: "King Country", words: ["king country","te kuiti","taumarunui"] },
+  { id: "taranaki", label: "Taranaki", words: ["taranaki","new plymouth","hawera","stratford","eltham","inglewood","waitara"] },
+  { id: "whanganui", label: "Whanganui", words: ["whanganui","wanganui"] },
+  { id: "manawatu", label: "Manawatu", words: ["manawatu","palmerston north","feilding","levin","foxton","dannevirke","taihape"] },
+  { id: "hawkes-bay", label: "Hawke's Bay", words: ["hawke","napier","hastings","wairoa","waipukurau","havelock north"] },
+  { id: "wairarapa", label: "Wairarapa", words: ["wairarapa","masterton","carterton","greytown","featherston","martinborough"] },
+  { id: "wellington", label: "Wellington", words: ["wellington","porirua","hutt","kapiti","paraparumu","otaki"] },
+  { group: "South Island regions" },
+  { id: "nelson", label: "Nelson", words: ["nelson","motueka","takaka","tasman"] },
+  { id: "marlborough", label: "Marlborough", words: ["marlborough","blenheim","picton","kaikoura"] },
+  { id: "canterbury", label: "Canterbury", words: ["canterbury","christchurch","timaru","ashburton","rangiora","akaroa"] },
+  { id: "west-coast", label: "West Coast", words: ["west coast","greymouth","westport","hokitika","reefton"] },
+  { id: "otago", label: "Otago", words: ["otago","dunedin","queenstown","wanaka","alexandra","cromwell","oamaru","balclutha"] },
+  { id: "southland", label: "Southland", words: ["southland","invercargill","gore","te anau","fiordland","milford"] },
+  { group: "Topics" },
+  { id: "maori", label: "Māori", words: ["maori","iwi","hapu","waka","marae","waitangi","treaty","tangata whenua","kaumatua","haka","hongi","moko"] },
+  { id: "war", label: "War", words: ["war","wartime","ww1","ww2","world war","gallipoli","anzac","military","soldier","battle","army","navy","air force","rnzaf","trench","veteran","somme","passchendaele","el alamein","vietnam","korea"] },
+];
+function normSubjectText(s){ return (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+/* Subject panel layout: right-hand column on wide screens, dropdown above the books on phones. */
+(function(){
+  const st = document.createElement("style");
+  st.textContent = ".catalogue-wrap{display:flex;gap:24px;align-items:flex-start;}.catalogue-wrap #product-list{flex:1 1 auto;min-width:0;}.subject-panel{flex:0 0 240px;width:240px;background:#fffdf7;border:1px solid #e3d9c2;border-radius:8px;padding:14px 16px;position:sticky;top:16px;}.subject-panel h3{margin:0 0 4px;font-size:17px;}.subject-panel .subject-toggle{display:none;}.subject-group{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8a7a5a;margin:14px 0 4px;}.subject-btn{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid #f0e8d5;padding:7px 2px;cursor:pointer;font-size:15px;color:var(--ink,#1a1208);}.subject-btn:hover{color:#a33;}.subject-btn[aria-pressed=\"true\"]{font-weight:700;border-left:3px solid #b5892e;padding-left:8px;}.subject-count{color:#8a7a5a;font-size:13px;white-space:nowrap;}@media (max-width:900px){.catalogue-wrap{flex-direction:column;}.catalogue-wrap #product-list{width:100%;}.subject-panel{width:100%;flex:none;position:static;order:-1;padding:10px 14px;}.subject-panel .subject-toggle{display:block;width:100%;text-align:left;background:none;border:none;font-size:16px;font-weight:700;cursor:pointer;padding:4px 0;color:var(--ink,#1a1208);}.subject-panel .subject-list{display:none;}.subject-panel.subject-open .subject-list{display:block;}}";
+  document.head.appendChild(st);
+})();
 function contentsImg(item){ const ph = photoFor(item); if(!ph || !ph.contents) return ""; return `<h3>Contents page</h3><img class="shop-contents" src="${ph.contents}" alt="Contents page" loading="lazy" style="width:100%;border-radius:6px;">`; }
 /* Cap photo sizes on wide (desktop) screens; phones keep full-width photos */
 (function(){
@@ -122,6 +168,7 @@ function loadCatalogue(csvPath) {
 
       const orderedAllDisplay = orderCatalogue(allData);
       renderAllProducts(orderedAllDisplay);
+      setTimeout(buildSubjectPanel, 0);
 
       rotationInterval = setInterval(() => {
         featured = pickRandomUniqueFrom(top300, 5);
@@ -166,25 +213,33 @@ function updateFeaturedSearching() {
     return words.every(word => wordStartsIn(title, word) || wordStartsIn(subtitle, word) || wordStartsIn((item.body || "").toLowerCase(), word));
   }
 
-  function runSearch() {
-        const query = searchInput.value.trim().toLowerCase();
-  updateFeaturedSearching();
-        if (!query) {
-          searchTracker?.cancel();
-          const orderedAllDisplay = orderCatalogue(allData);
-          renderAllProducts(orderedAllDisplay);
-          updateSearchCount(allData.length, false);
-          return;
-        }
-        const words = query.split(/\s+/).filter(Boolean);
-              const filtered = allData.filter(item => {
-          return searchMatches(item, words);
-        });
-        const orderedFiltered = orderCatalogue(filtered).map(item => ({ item, rank: searchRank(item, words) })).sort((a, b) => a.rank - b.rank).map(entry => entry.item);
-        renderAllProducts(orderedFiltered);
-        updateSearchCount(filtered.length, true, query);
-        searchTracker?.schedule(query, filtered.length);
-}
+  // Catalogue view: search words and/or the picked subject, combined.
+  // Subject only: highest price first, a stable order instead of the random mix.
+  function applyCatalogueView() {
+    const query = searchInput.value.trim().toLowerCase();
+    updateFeaturedSearching();
+    let list = allData;
+    if (activeSubject) list = list.filter(item => subjectMatches(item, activeSubject));
+    if (!query) {
+      searchTracker?.cancel();
+      if (!activeSubject) {
+        renderAllProducts(orderCatalogue(list));
+        updateSearchCount(list.length, false);
+      } else {
+        const byPrice = [...list].sort((a, b) => (b.start_price || 0) - (a.start_price || 0));
+        renderAllProducts(byPrice);
+        updateSearchCount(list.length, true, activeSubject.label, '"' + activeSubject.label + '"');
+      }
+      return;
+    }
+    const words = query.split(/\s+/).filter(Boolean);
+    const filtered = list.filter(item => searchMatches(item, words));
+    const orderedFiltered = orderCatalogue(filtered).map(item => ({ item, rank: searchRank(item, words) })).sort((a, b) => a.rank - b.rank).map(entry => entry.item);
+    renderAllProducts(orderedFiltered);
+    updateSearchCount(filtered.length, true, query, activeSubject ? '"' + query + '" in ' + activeSubject.label : "");
+    searchTracker?.schedule(query, filtered.length);
+  }
+  function runSearch() { applyCatalogueView(); }
 searchInput.addEventListener("input", () => {
   clearTimeout(searchDebounceTimer);
   searchDebounceTimer = setTimeout(runSearch, 300);
@@ -198,12 +253,75 @@ searchInput.addEventListener("input", () => {
         searchTracker?.cancel();
         clearTimeout(searchDebounceTimer);
   searchInput.value = "";
-  updateFeaturedSearching();
-        const orderedAllDisplay = orderCatalogue(allData);
-        renderAllProducts(orderedAllDisplay);
-        updateSearchCount(allData.length, false);
+        applyCatalogueView();
         searchInput.focus();
       });
+
+  /* ---- Browse by subject: right-hand list on desktop, dropdown on phones ---- */
+  let activeSubject = null;
+  function subjectMatches(item, subject) {
+    const text = normSubjectText((item.title || "") + " " + (item.subtitle || "") + " " + (item.body || ""));
+    return subject.words.some(w => wordStartsIn(text, normSubjectText(w)));
+  }
+  function buildSubjectPanel() {
+    const list = document.getElementById("product-list");
+    if (!list || document.getElementById("subject-panel")) return;
+    const wrap = document.createElement("div");
+    wrap.className = "catalogue-wrap";
+    list.parentNode.insertBefore(wrap, list);
+    wrap.appendChild(list);
+    const panel = document.createElement("aside");
+    panel.className = "subject-panel";
+    panel.id = "subject-panel";
+    panel.innerHTML = `<h3>Browse by subject</h3><button type="button" class="subject-toggle" aria-expanded="false">Browse by subject &#9662;</button><div class="subject-list"></div>`;
+    wrap.appendChild(panel);
+    const listEl = panel.querySelector(".subject-list");
+    const toggle = panel.querySelector(".subject-toggle");
+    toggle.addEventListener("click", () => {
+      const open = panel.classList.toggle("subject-open");
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    const buttons = [];
+    function addBtn(id, label, subject) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "subject-btn";
+      b.dataset.subjectId = id;
+      b.setAttribute("aria-pressed", id === "" ? "true" : "false");
+      b.innerHTML = `<span>${escapeHtml(label)}</span><span class="subject-count"></span>`;
+      b.addEventListener("click", () => {
+        activeSubject = subject;
+        buttons.forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+        panel.classList.remove("subject-open");
+        toggle.setAttribute("aria-expanded", "false");
+        applyCatalogueView();
+        document.querySelector(".catalogue-section").scrollIntoView({ behavior: "smooth" });
+      });
+      listEl.appendChild(b);
+      buttons.push(b);
+      return b;
+    }
+    addBtn("", "All books", null);
+    SUBJECTS.forEach(entry => {
+      if (entry.group) {
+        const g = document.createElement("div");
+        g.className = "subject-group";
+        g.textContent = entry.group;
+        listEl.appendChild(g);
+        return;
+      }
+      addBtn(entry.id, entry.label, entry);
+    });
+    // Fill in the counts after the first paint so the page still opens fast.
+    setTimeout(() => {
+      buttons.forEach(b => {
+        const id = b.dataset.subjectId;
+        const subject = id === "" ? null : SUBJECTS.find(s => s.id === id);
+        const n = subject ? allData.filter(item => subjectMatches(item, subject)).length : allData.length;
+        b.querySelector(".subject-count").textContent = `(${n.toLocaleString()})`;
+      });
+    }, 0);
+  }
     },
     error: function() {
       const container = document.getElementById("product-list");
@@ -215,17 +333,18 @@ searchInput.addEventListener("input", () => {
 }
 
 /* ---- Search count helper ---- */
-function updateSearchCount(count, isFiltered, query = "") {
+function updateSearchCount(count, isFiltered, query = "", label = "") {
   const el = document.getElementById("search-count");
   if (!el) return;
   if (!isFiltered) {
     el.textContent = "";
     return;
   }
+  const what = label || `"${query}"`;
   if (count === 0) {
-    el.textContent = `No results found for "${query}"`;
+    el.textContent = `No results for ${what}`;
   } else {
-    el.textContent = `${count.toLocaleString()} result${count !== 1 ? "s" : ""} for "${query}"`;
+    el.textContent = `${count.toLocaleString()} result${count !== 1 ? "s" : ""} for ${what}`;
   }
 }
 
@@ -265,7 +384,7 @@ function createFeaturedCard(item, index) {
 
   div.innerHTML = `
     <h2>${escapeHtml(title)}</h2>
-    ${coverImg(item)}
+    ${coverThumbImg(item)}
     <div class="truncated">${escapeHtml(truncated)}</div>
     <div class="show-more" role="button" tabindex="0">Read more</div>
     <div class="price">${formatPrice(item.start_price)}</div>
@@ -411,7 +530,7 @@ function renderAllProducts(products) {
 
       div.innerHTML = `
         <h2>${escapeHtml(title)}</h2>
-        ${coverImg(p)}
+        ${coverThumbImg(p)}
         <div class="truncated">${escapeHtml(truncateText(body, 220))}</div>
         <div class="show-more" role="button" tabindex="0">Read more</div>
         <div class="price">${price}</div>
