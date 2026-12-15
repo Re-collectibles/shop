@@ -286,8 +286,8 @@ a:hover {
 
 .search-count {
   text-align: center;
-  font-size: 12.5px;
-  color: var(--ink-light);
+  font-size: 13.5px;
+  color: var(--ink-mid);
   font-style: italic;
   margin-top: 6px;
   min-height: 18px;
@@ -401,7 +401,7 @@ a:hover {
 /* ---- Card internals ---- */
 .product h2 {
   font-family: var(--font-display);
-  font-size: 14.5px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--ink);
   margin: 0 0 8px;
@@ -409,9 +409,9 @@ a:hover {
 }
 
 .truncated {
-  font-size: 12.5px;
+  font-size: 13.5px;
   line-height: 1.5;
-  color: var(--ink-light);
+  color: var(--ink);
   display: -webkit-box;
   -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
@@ -420,9 +420,9 @@ a:hover {
 }
 
 .product p {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
-  color: var(--ink-mid);
+  color: var(--ink);
   margin: 0 0 8px;
   white-space: pre-line;
 }
@@ -433,7 +433,7 @@ a:hover {
   gap: 4px;
   margin-top: 8px;
   color: var(--rust);
-  font-size: 12.5px;
+  font-size: 13px;
   cursor: pointer;
   font-family: var(--font-body);
   font-style: italic;
@@ -458,7 +458,7 @@ a:hover {
   left: 16px;
   bottom: 14px;
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 700;
   color: var(--rust);
 }
@@ -467,8 +467,8 @@ a:hover {
   position: absolute;
   right: 14px;
   bottom: 14px;
-  font-size: 11.5px;
-  color: var(--ink-light);
+  font-size: 12.5px;
+  color: var(--ink-mid);
   font-style: italic;
   background: var(--cream-mid);
   padding: 2px 7px;
@@ -570,6 +570,9 @@ a:hover {
 }
 
 .catalogue-expanded-panel p {
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--ink);
   white-space: pre-line;
 }
 
@@ -712,7 +715,7 @@ body {
 .catalogue-expanded-panel h2,
 .featured-expanded h2 {
   font-family: var(--font-display);
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 600;
   line-height: 1.35;
   color: var(--ink);
