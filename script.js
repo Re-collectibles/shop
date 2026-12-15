@@ -17,6 +17,8 @@ function contentsImg(item){ const ph = photoFor(item); if(!ph || !ph.contents) r
 let top300 = [];
 let featured = [];
 let expandedItems = [];
+let catalogueObserver = null;
+let catalogueRenderToken = 0;
 let rotationInterval = null;
 
 /* ---- Utilities ---- */
@@ -27,6 +29,14 @@ function shuffleArray(arr) {
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
+}
+
+/* Catalogue order: random, but books under $15 go last (still searchable, just not leading the page),
+   so visitors aren't met with the cheapest stock first — and the dearest books don't dominate either. */
+function orderCatalogue(list) {
+  const hi = list.filter(item => (item.start_price || 0) >= 15);
+  const lo = list.filter(item => (item.start_price || 0) < 15);
+  return [...shuffleArray(hi), ...shuffleArray(lo)];
 }
 
 function truncateText(text, length = 220) {
@@ -110,8 +120,8 @@ function loadCatalogue(csvPath) {
 
       renderFeatured();
 
-      const randomizedAllDisplay = shuffleArray(allData);
-      renderAllProducts(randomizedAllDisplay);
+      const orderedAllDisplay = orderCatalogue(allData);
+      renderAllProducts(orderedAllDisplay);
 
       rotationInterval = setInterval(() => {
         featured = pickRandomUniqueFrom(top300, 5);
@@ -124,8 +134,8 @@ function loadCatalogue(csvPath) {
         const query = e.target.value.trim().toLowerCase();
         if (!query) {
           searchTracker?.cancel();
-          const randomizedAllDisplay = shuffleArray(allData);
-          renderAllProducts(randomizedAllDisplay);
+          const orderedAllDisplay = orderCatalogue(allData);
+          renderAllProducts(orderedAllDisplay);
           updateSearchCount(allData.length, false);
           return;
         }
@@ -134,8 +144,8 @@ function loadCatalogue(csvPath) {
           const body = (item.body || "").toLowerCase();
           return title.includes(query) || body.includes(query);
         });
-        const randomizedFiltered = shuffleArray(filtered);
-        renderAllProducts(randomizedFiltered);
+        const orderedFiltered = orderCatalogue(filtered);
+        renderAllProducts(orderedFiltered);
         updateSearchCount(filtered.length, true, query);
         searchTracker?.schedule(query, filtered.length);
       });
@@ -147,8 +157,8 @@ function loadCatalogue(csvPath) {
       document.getElementById("clear-search").addEventListener("click", () => {
         searchTracker?.cancel();
         searchInput.value = "";
-        const randomizedAllDisplay = shuffleArray(allData);
-        renderAllProducts(randomizedAllDisplay);
+        const orderedAllDisplay = orderCatalogue(allData);
+        renderAllProducts(orderedAllDisplay);
         updateSearchCount(allData.length, false);
         searchInput.focus();
       });
@@ -312,8 +322,35 @@ function renderAllProducts(products) {
   const CHUNK = 100;
   let offset = 0;
 
+  // Only the first 100 cards go on the page; more load as you scroll (or tap Show more),
+  // so the page opens fast instead of building all 2,600+ cards and photos at once.
+  if (catalogueObserver) { catalogueObserver.disconnect(); catalogueObserver = null; }
+  const myToken = ++catalogueRenderToken;
+  const sentinel = document.createElement("div");
+  sentinel.className = "catalogue-more-sentinel";
+  const moreBtn = document.createElement("button");
+  moreBtn.className = "catalogue-more-btn";
+  moreBtn.style.cssText = "display:block;width:100%;padding:14px;font-size:18px;margin:16px 0;";
+  moreBtn.addEventListener("click", () => renderChunk());
+
+  function updateMore() {
+    const remaining = products.length - offset;
+    if (remaining <= 0) {
+      sentinel.remove();
+      moreBtn.remove();
+      if (catalogueObserver) { catalogueObserver.disconnect(); catalogueObserver = null; }
+      return;
+    }
+    moreBtn.textContent = `Show more (${remaining.toLocaleString()} more)`;
+    container.appendChild(sentinel);
+    container.appendChild(moreBtn);
+  }
+
   function renderChunk() {
+    if (myToken !== catalogueRenderToken) return;
     const slice = products.slice(offset, offset + CHUNK);
+    sentinel.remove();
+    moreBtn.remove();
     slice.forEach(p => {
       const div = document.createElement("div");
       div.className = "product";
@@ -384,10 +421,12 @@ function renderAllProducts(products) {
     });
 
     offset += CHUNK;
-    if (offset < products.length) {
-      requestAnimationFrame(renderChunk);
-    }
+    updateMore();
   }
 
   renderChunk();
+  catalogueObserver = new IntersectionObserver((entries) => {
+    if (entries.some(e => e.isIntersecting)) renderChunk();
+  }, { rootMargin: "800px" });
+  catalogueObserver.observe(sentinel);
 }
