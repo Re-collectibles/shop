@@ -630,8 +630,8 @@ a:hover {
 .featured-section.searching .section-header { margin: 12px 0 8px; }
 .featured-section.searching .featured { gap: 8px; margin-bottom: 8px; }
 .featured-section.searching .product { padding: 8px 8px 8px; min-height: 0; }
-.featured-section.searching .product img { height: 88px; }
-.featured-section.searching .product h2 { font-size: 13px; margin-bottom: 0; }
+.featured-section.searching .product img { height: 72px; }
+.featured-section.searching .product h2 { font-size: 13px; margin-bottom: 0; line-clamp: 2; -webkit-line-clamp: 2; }
 .featured-section.searching .product .truncated { display: none; }
 .featured-section.searching .product .show-more { display: none; }
 .featured-section.searching .product .price { position: static; margin-top: 4px; }
