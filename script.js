@@ -6,8 +6,14 @@ let allData = [];
 let PHOTOS = {};
 fetch("data/photos.json").then(r => r.ok ? r.json() : {}).then(j => { PHOTOS = j || {}; }).catch(() => {});
 function photoFor(item){ return PHOTOS[item.product_id_for_member] || PHOTOS[item.sku] || null; }
-function coverImg(item){ const ph = photoFor(item); if(!ph || !ph.cover) return ""; return `<img src="${ph.cover}" alt="Cover" loading="lazy" style="width:100%;border-radius:6px;margin-bottom:8px;">`; }
-function contentsImg(item){ const ph = photoFor(item); if(!ph || !ph.contents) return ""; return `<h3>Contents page</h3><img src="${ph.contents}" alt="Contents page" loading="lazy" style="width:100%;border-radius:6px;">`; }
+function coverImg(item){ const ph = photoFor(item); if(!ph || !ph.cover) return ""; return `<img class="shop-cover" src="${ph.cover}" alt="Cover" loading="lazy" style="width:100%;border-radius:6px;margin-bottom:8px;">`; }
+function contentsImg(item){ const ph = photoFor(item); if(!ph || !ph.contents) return ""; return `<h3>Contents page</h3><img class="shop-contents" src="${ph.contents}" alt="Contents page" loading="lazy" style="width:100%;border-radius:6px;">`; }
+/* Cap photo sizes on wide (desktop) screens; phones keep full-width photos */
+(function(){
+  const st = document.createElement("style");
+  st.textContent = "@media (min-width:700px){ img.shop-cover{max-width:320px;display:block;margin:0 auto 8px;} img.shop-contents{max-width:520px;display:block;margin:0 auto;} }";
+  document.head.appendChild(st);
+})();
 let top300 = [];
 let featured = [];
 let expandedItems = [];
@@ -221,6 +227,19 @@ function createFeaturedCard(item, index) {
   showMore.addEventListener("keydown", (e) => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
+      e.stopPropagation();
+      appendExpandedItem(item);
+    }
+  });
+
+  // Tap anywhere on the card to open the item
+  div.style.cursor = "pointer";
+  div.setAttribute("role", "button");
+  div.setAttribute("tabindex", "0");
+  div.addEventListener("click", () => appendExpandedItem(item));
+  div.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
       appendExpandedItem(item);
     }
   });
@@ -267,14 +286,15 @@ function renderExpandedList() {
       ${contentsImg(item)}
       <div class="price">${price}</div>
       <div class="stock-right">Stock: ${escapeHtml(stock)}</div>
+      <button class="close-btn close-btn-bottom" style="display:block;width:100%;padding:14px;font-size:18px;margin-top:16px;">✕ Close</button>
     `;
 
     container.appendChild(div);
 
-    div.querySelector('.close-btn').addEventListener('click', () => {
+    div.querySelectorAll('.close-btn').forEach(btn => btn.addEventListener('click', () => {
       expandedItems = expandedItems.filter(x => toUniqueId(x) !== id);
       renderExpandedList();
-    });
+    }));
   });
 
   const last = container.lastElementChild;
@@ -318,7 +338,7 @@ function renderAllProducts(products) {
         <div class="stock-right">Stock: ${escapeHtml(stock)}</div>
       `;
 
-      div.querySelector('.show-more').addEventListener('click', () => {
+      const togglePanel = () => {
         const existingPanel = div.nextElementSibling;
         if (existingPanel && existingPanel.classList.contains('catalogue-expanded-panel')) {
           existingPanel.remove();
@@ -337,11 +357,29 @@ function renderAllProducts(products) {
           ${contentsImg(p)}
           <div class="price">${price}</div>
           <div class="stock-right">Stock: ${escapeHtml(stock)}</div>
+          <button class="close-btn close-btn-bottom" style="display:block;width:100%;padding:14px;font-size:18px;margin-top:16px;">✕ Close</button>
         `;
 
-        panel.querySelector('.close-btn').addEventListener('click', () => panel.remove());
+        panel.querySelectorAll('.close-btn').forEach(btn => btn.addEventListener('click', () => panel.remove()));
         div.after(panel);
         panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      };
+
+      div.querySelector('.show-more').addEventListener('click', togglePanel);
+
+      // Tap anywhere on the card to open the item
+      div.style.cursor = "pointer";
+      div.setAttribute("role", "button");
+      div.setAttribute("tabindex", "0");
+      div.addEventListener("click", (e) => {
+        if (e.target.closest(".show-more")) return; // already handled above
+        togglePanel();
+      });
+      div.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          togglePanel();
+        }
       });
 
       container.appendChild(div);
