@@ -70,7 +70,7 @@ function normSubjectText(s){ return (s || "").toLowerCase().normalize("NFD").rep
   st.textContent = ".catalogue-wrap{display:flex;gap:24px;align-items:flex-start;}.catalogue-wrap #product-list{flex:1 1 auto;min-width:0;}.subject-panel{flex:0 0 240px;width:240px;background:#fffdf7;border:1px solid #e3d9c2;border-radius:8px;padding:14px 16px;position:sticky;top:16px;}.subject-panel h3{margin:0 0 4px;font-size:17px;}.subject-panel .subject-toggle{display:none;}.subject-group{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8a7a5a;margin:14px 0 4px;}.subject-btn{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid #f0e8d5;padding:7px 2px;cursor:pointer;font-size:15px;color:var(--ink,#1a1208);}.subject-btn:hover{color:#a33;}.subject-btn[aria-pressed=\"true\"]{font-weight:700;border-left:3px solid #b5892e;padding-left:8px;}.subject-count{color:#8a7a5a;font-size:13px;white-space:nowrap;}@media (max-width:900px){.catalogue-wrap{flex-direction:column;}.catalogue-wrap #product-list{width:100%;}.subject-panel{width:100%;flex:none;position:static;order:-1;padding:10px 14px;}.subject-panel .subject-toggle{display:block;width:100%;text-align:left;background:none;border:none;font-size:16px;font-weight:700;cursor:pointer;padding:4px 0;color:var(--ink,#1a1208);}.subject-panel .subject-list{display:none;}.subject-panel.subject-open .subject-list{display:block;}}";
   document.head.appendChild(st);
 })();
-function contentsImg(item){ const ph = photoFor(item); if(!ph || !ph.contents) return ""; return `<h3>Contents page</h3><img class="shop-contents" src="${ph.contents}" alt="Contents page" loading="lazy" style="width:100%;border-radius:6px;">`; }
+function contentsImg(item){ const ph = photoFor(item); if(!ph || !ph.contents) return ""; return `<img class="shop-contents" src="${ph.contents}" alt="Contents page" loading="lazy" style="width:100%;border-radius:6px;">`; }
 /* Cap photo sizes on wide (desktop) screens; phones keep full-width photos */
 (function(){
   const st = document.createElement("style");
@@ -185,6 +185,24 @@ function loadCatalogue(csvPath) {
 
       const orderedAllDisplay = orderCatalogue(allData);
       renderAllProducts(orderedAllDisplay);
+
+      // ?save=PR1,PR2 — add listed catalogue items to favourites (used to
+      // load Malcolm's check list into Saved books; only IDs in the
+      // catalogue are added, and the parameter is then removed from the URL).
+      try {
+        const saveParam = new URLSearchParams(location.search).get("save");
+        if (saveParam) {
+          const valid = new Set(allData.map((item) => favouriteId(item)));
+          const favs = loadFavourites();
+          let changed = false;
+          saveParam.split(",").map((s) => s.trim()).filter(Boolean).forEach((id) => {
+            if (valid.has(id) && favs.indexOf(id) === -1) { favs.push(id); changed = true; }
+          });
+          if (changed) { saveFavourites(favs); updateSavedCount(); refreshAllFavUI(); }
+          history.replaceState(null, "", location.pathname + location.hash);
+        }
+      } catch (e) {}
+
       setTimeout(buildSubjectPanel, 0);
 
       rotationInterval = setInterval(() => {
@@ -481,10 +499,10 @@ function renderExpandedList() {
 
     div.innerHTML = `
       <h2>${escapeHtml(title)}</h2>
+      <div class="price panel-price">${price}</div>
       <div class="expanded-photos">${coverImg(item)}<div class="expanded-contents">${contentsImg(item)}</div></div>
       <p>${escapeHtml(body)}</p>
       
-      <div class="price">${price}</div>
       <div class="stock-right">Stock: ${escapeHtml(stock)}</div>
       <button class="close-btn close-btn-bottom" style="display:block;width:100%;padding:14px;font-size:18px;margin-top:16px;">✕ Close</button>
     `;
@@ -580,10 +598,10 @@ function renderAllProducts(products) {
         panel.className = 'catalogue-expanded-panel';
         panel.innerHTML = `
           <h2>${escapeHtml(title)}</h2>
+          <div class="price panel-price">${price}</div>
           <div class="expanded-photos">${coverImg(p)}<div class="expanded-contents">${contentsImg(p)}</div></div>
           <p>${escapeHtml(body)}</p>
           
-          <div class="price">${price}</div>
           <div class="stock-right">Stock: ${escapeHtml(stock)}</div>
           <button class="close-btn close-btn-bottom" style="display:block;width:100%;padding:14px;font-size:18px;margin-top:16px;">✕ Close</button>
         `;

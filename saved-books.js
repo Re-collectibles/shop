@@ -74,7 +74,38 @@ function renderSaved(allData) {
       renderSaved(allData);
     });
   });
+
+  // Email enquiry button - opens an email listing every saved book, so the
+  // visitor can ask about postage or pickup for the lot in one message.
+  let enquiry = document.getElementById("enquiry-btn");
+  if (!enquiry) {
+    enquiry = document.createElement("a");
+    enquiry.id = "enquiry-btn";
+    enquiry.className = "enquiry-btn";
+    enquiry.textContent = "Email enquiry about these books";
+    list.after(enquiry);
+  }
+  if (items.length === 0) {
+    enquiry.style.display = "none";
+  } else {
+    enquiry.style.display = "";
+    const buildHref = (shown, extra) => {
+      const lines = shown.map((item) => "- " + (item.title || "Untitled") + " - " + formatPrice(item.start_price) + " (" + favouriteId(item) + ")");
+      if (extra) lines.push(extra);
+      const body = "Kia ora,\r\n\r\nI'm interested in the following books I saved on your website:\r\n\r\n" + lines.join("\r\n") + "\r\n\r\nCould you please let me know the postage cost for these books, or whether pickup from Whanganui is possible?\r\n\r\nThank you,\r\nName: ";
+      return "mailto:malcparknz@gmail.com?subject=" + encodeURIComponent("Enquiry about saved books - postage / pickup") + "&body=" + encodeURIComponent(body);
+    };
+    // Mailto links get unreliable when very long, so trim the list to fit.
+    let shown = items.slice();
+    let href = buildHref(shown, null);
+    while (shown.length > 1 && href.length > 7500) {
+      shown = shown.slice(0, -1);
+      href = buildHref(shown, "- ...and " + (items.length - shown.length) + " more saved books (see the Saved books page)");
+    }
+    enquiry.href = href;
+  }
 }
+
 
 /* ---- Load the catalogue (same source as the main shop page) ---- */
 fetch("data/catalogue_meta.json")

@@ -725,13 +725,48 @@ body {
 }
 .catalogue-expanded-panel h2,
 .featured-expanded h2 {
-  font-family: var(--font-display);
-  font-size: 22px;
-  font-weight: 600;
-  line-height: 1.35;
+  font-family: var(--font-accent);
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1.25;
   color: var(--ink);
-  margin: 0 0 12px;
+  margin: 0 0 6px;
   overflow-wrap: break-word;
+}
+@media (max-width: 600px) {
+  .catalogue-expanded-panel h2,
+  .featured-expanded h2 {
+    font-size: 26px;
+  }
+}
+
+/* Price at the top of an opened item, under the title (the card price is
+   absolute bottom-left, so this overrides it back into normal flow). */
+.catalogue-expanded-panel .panel-price,
+.featured-expanded .panel-price {
+  position: static;
+  font-size: 22px;
+  margin: 0 0 14px;
+}
+
+/* Email enquiry button on the Saved books page */
+.enquiry-btn {
+  display: inline-block;
+  margin: 18px 0 8px;
+  padding: 12px 22px;
+  background: var(--rust);
+  color: var(--cream);
+  border: 1px solid var(--rust);
+  border-radius: var(--radius);
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.enquiry-btn:hover {
+  background: var(--rust-light);
+  color: #fff;
 }
 @media (min-width: 861px) {
   .expanded-photos {
@@ -746,9 +781,6 @@ body {
     width: 100%;
     height: auto;
     object-fit: contain;
-  }
-  .expanded-contents h3 {
-    margin: 0 0 8px;
   }
   .expanded-photos:not(:has(.shop-contents)) {
     grid-template-columns: 1fr;
@@ -913,8 +945,5 @@ body {
 @media (max-width: 860px) {
   .expanded-photos {
     display: block;
-  }
-  .expanded-contents h3 {
-    margin: 16px 0 8px;
   }
 }
