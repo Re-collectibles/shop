@@ -129,7 +129,7 @@ function renderSaved(allData) {
     enquiry.id = "enquiry-btn";
     enquiry.className = "enquiry-btn";
     enquiry.textContent = "Email enquiry about these books";
-    list.after(enquiry);
+    list.before(enquiry);
   }
   if (items.length === 0) {
     enquiry.style.display = "none";

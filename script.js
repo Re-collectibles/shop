@@ -186,6 +186,19 @@ function loadCatalogue(csvPath) {
       const orderedAllDisplay = orderCatalogue(allData);
       renderAllProducts(orderedAllDisplay);
 
+      // ?unsave=PR1,PR2 — remove listed items from favourites (used to
+      // clear fixed books out of Saved books after Malcolm's check list
+      // is shortened; the parameter is then removed from the URL).
+      try {
+        const unsaveParam = new URLSearchParams(location.search).get("unsave");
+        if (unsaveParam) {
+          const remove = new Set(unsaveParam.split(",").map((s) => s.trim()).filter(Boolean));
+          const favs = loadFavourites().filter((id) => !remove.has(id));
+          saveFavourites(favs); updateSavedCount(); refreshAllFavUI();
+          history.replaceState(null, "", location.pathname + location.hash);
+        }
+      } catch (e) {}
+
       // ?save=PR1,PR2 — add listed catalogue items to favourites (used to
       // load Malcolm's check list into Saved books; only IDs in the
       // catalogue are added, and the parameter is then removed from the URL).
