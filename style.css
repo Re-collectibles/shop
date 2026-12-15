@@ -331,6 +331,24 @@ a:hover {
 }
 
 /* ---- Featured Grid ---- */
+
+/* Wide desktop: 6 featured cards in one row, 5 catalogue cards per row.
+   Featured uses the side margins (max-width 1720px) so the cards stay
+   about the same width as before and the search box stays in view. */
+@media (min-width: 1101px) {
+  .featured-section {
+    max-width: 1720px;
+  }
+  .featured-section .section-header {
+    max-width: 1720px;
+  }
+  .featured {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  #product-list {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
 .featured-section,
 .catalogue-section {
   max-width: 1400px;
