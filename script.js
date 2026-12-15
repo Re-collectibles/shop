@@ -137,7 +137,36 @@ function updateFeaturedSearching() {
 }
       const searchTracker = window.ShopAnalytics?.createSearchTracker("full_catalogue");
       let searchDebounceTimer = null;
-function runSearch() {
+  // Search relevance: a query word matches at the start of a word, so
+  // "war" matches "war", "wars" and "wartime" but not "forward" or
+  // "Edward". Every query word must match somewhere in the item.
+  function wordStartsIn(text, word) {
+    let from = 0;
+    for (;;) {
+      const at = text.indexOf(word, from);
+      if (at < 0) return false;
+      if (at === 0 || !/[a-z0-9_]/.test(text[at - 1])) return true;
+      from = at + 1;
+    }
+  }
+  // Rank a hit: title matches first, then subtitle (author/subject),
+  // then description. The match test itself covers all three fields.
+  function searchRank(item, words) {
+    const title = (item.title || "").toLowerCase();
+    const subtitle = (item.subtitle || "").toLowerCase();
+    const body = (item.body || "").toLowerCase();
+    if (words.every(word => wordStartsIn(title, word))) return 0;
+    if (words.every(word => wordStartsIn(subtitle, word))) return 1;
+    return 2;
+  }
+  function searchMatches(item, words) {
+    const title = (item.title || "").toLowerCase();
+    const subtitle = (item.subtitle || "").toLowerCase();
+    
+    return words.every(word => wordStartsIn(title, word) || wordStartsIn(subtitle, word) || wordStartsIn((item.body || "").toLowerCase(), word));
+  }
+
+  function runSearch() {
         const query = searchInput.value.trim().toLowerCase();
   updateFeaturedSearching();
         if (!query) {
@@ -147,12 +176,11 @@ function runSearch() {
           updateSearchCount(allData.length, false);
           return;
         }
-        const filtered = allData.filter(item => {
-          const title = (item.title || "").toLowerCase();
-          const body = (item.body || "").toLowerCase();
-          return title.includes(query) || body.includes(query);
+        const words = query.split(/\s+/).filter(Boolean);
+              const filtered = allData.filter(item => {
+          return searchMatches(item, words);
         });
-        const orderedFiltered = orderCatalogue(filtered);
+        const orderedFiltered = orderCatalogue(filtered).map(item => ({ item, rank: searchRank(item, words) })).sort((a, b) => a.rank - b.rank).map(entry => entry.item);
         renderAllProducts(orderedFiltered);
         updateSearchCount(filtered.length, true, query);
         searchTracker?.schedule(query, filtered.length);
