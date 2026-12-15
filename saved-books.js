@@ -74,7 +74,7 @@ function renderSaved(allData) {
 }
 
 /* ---- Load the catalogue (same source as the main shop page) ---- */
-fetch("catalogue_meta.json")
+fetch("data/catalogue_meta.json")
   .then((r) => r.json())
   .then((meta) => {
     Papa.parse("data/" + meta.latest_csv, {
