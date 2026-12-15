@@ -304,9 +304,9 @@ function renderExpandedList() {
 
     div.innerHTML = `
       <h2>${escapeHtml(title)}</h2>
-      ${coverImg(item)}
+      <div class="expanded-photos">${coverImg(item)}<div class="expanded-contents">${contentsImg(item)}</div></div>
       <p>${escapeHtml(body)}</p>
-      ${contentsImg(item)}
+      
       <div class="price">${price}</div>
       <div class="stock-right">Stock: ${escapeHtml(stock)}</div>
       <button class="close-btn close-btn-bottom" style="display:block;width:100%;padding:14px;font-size:18px;margin-top:16px;">✕ Close</button>
@@ -401,9 +401,9 @@ function renderAllProducts(products) {
         panel.className = 'catalogue-expanded-panel';
         panel.innerHTML = `
           <h2>${escapeHtml(title)}</h2>
-          ${coverImg(p)}
+          <div class="expanded-photos">${coverImg(p)}<div class="expanded-contents">${contentsImg(p)}</div></div>
           <p>${escapeHtml(body)}</p>
-          ${contentsImg(p)}
+          
           <div class="price">${price}</div>
           <div class="stock-right">Stock: ${escapeHtml(stock)}</div>
           <button class="close-btn close-btn-bottom" style="display:block;width:100%;padding:14px;font-size:18px;margin-top:16px;">✕ Close</button>
