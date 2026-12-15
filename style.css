@@ -702,6 +702,11 @@ body {
 
 /* ---- Opened-item view: photos side by side on desktop, stacked on mobile (Dec 2026) ---- */
 .close-btn.close-btn-bottom {
+  border: 2px solid var(--rust);
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.03em;
   position: static;
 }
 .catalogue-expanded-panel h2,
