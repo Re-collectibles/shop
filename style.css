@@ -612,3 +612,25 @@ a:hover {
 @media (max-width: 400px) {
   .featured { grid-template-columns: 1fr; }
 }
+
+/* ---- Compact first screen, searching state and featured fades (Dec 2026) ---- */
+@media (min-width: 861px) {
+  .top-header { padding: 16px 40px 0; }
+  .header-title-block h1 { font-size: 40px; }
+  .section-header { margin: 22px 0 12px; }
+}
+.featured { gap: 10px; margin-bottom: 10px; transition: gap 0.4s ease, margin-bottom 0.4s ease; }
+.featured .product { padding: 12px 12px 46px; animation: featuredFadeIn 0.45s ease both; transition: transform 0.2s ease, box-shadow 0.2s ease, padding 0.4s ease, min-height 0.4s ease, opacity 0.4s ease; }
+.featured .product img { width: 100%; height: 200px; object-fit: cover; transition: height 0.4s ease, opacity 0.4s ease; }
+.featured .product h2 { transition: font-size 0.4s ease, opacity 0.4s ease; }
+.featured .product p { transition: font-size 0.4s ease, opacity 0.4s ease; }
+.search-wrapper { margin-bottom: 12px; }
+@keyframes featuredFadeIn { from { opacity: 0; } to { opacity: 1; } }
+.featured-section .section-header { transition: margin 0.4s ease; }
+.featured-section.searching .section-header { margin: 12px 0 8px; }
+.featured-section.searching .featured { gap: 8px; margin-bottom: 8px; }
+.featured-section.searching .product { padding: 8px 8px 8px; min-height: 0; }
+.featured-section.searching .product img { height: 88px; }
+.featured-section.searching .product h2 { font-size: 13px; margin-bottom: 0; }
+.featured-section.searching .product p { display: none; }
+.featured-section.searching .product .read-more { display: none; }

@@ -129,9 +129,16 @@ function loadCatalogue(csvPath) {
       }, 30000);
 
       const searchInput = document.getElementById("search");
+const featuredSection = document.querySelector(".featured-section");
+function updateFeaturedSearching() {
+  if (featuredSection) {
+    featuredSection.classList.toggle("searching", searchInput.value.trim().length > 0);
+  }
+}
       const searchTracker = window.ShopAnalytics?.createSearchTracker("full_catalogue");
       searchInput.addEventListener("input", (e) => {
         const query = e.target.value.trim().toLowerCase();
+  updateFeaturedSearching();
         if (!query) {
           searchTracker?.cancel();
           const orderedAllDisplay = orderCatalogue(allData);
@@ -157,6 +164,7 @@ function loadCatalogue(csvPath) {
       document.getElementById("clear-search").addEventListener("click", () => {
         searchTracker?.cancel();
         searchInput.value = "";
+  updateFeaturedSearching();
         const orderedAllDisplay = orderCatalogue(allData);
         renderAllProducts(orderedAllDisplay);
         updateSearchCount(allData.length, false);
