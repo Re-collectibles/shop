@@ -12,6 +12,10 @@ function photoFor(item){ return PHOTOS[item.product_id_for_member] || PHOTOS[ite
 function thumbUrl(url){ if(!url) return url; const m = url.match(/storage\.googleapis\.com\/prod-photo-store-bucket\/(\d+)/); if(!m) return url; return "https://wsrv.nl/?url=ssl:storage.googleapis.com/prod-photo-store-bucket/" + m[1] + "&w=400&q=80&output=jpg"; }
 function coverImg(item){ const ph = photoFor(item); if(!ph || !ph.cover) return ""; const t = thumbUrl(ph.cover); return `<img class="shop-cover" src="${t}" data-full="${ph.cover}" alt="${escapeHtml(item.title)} cover" onerror="this.onerror=null;this.src=this.dataset.full;">`; }
 
+function coverFullImg(item){ const ph = photoFor(item); if(!ph || !ph.cover) return ""; return `<img class="shop-cover" src="${ph.cover}" alt="${escapeHtml(item.title)} cover" loading="lazy">`; }
+function contentsImg(item){ const ph = photoFor(item); if(!ph || !ph.contents) return ""; return `<img class="shop-contents" src="${ph.contents}" alt="Contents page" loading="lazy" style="width:100%;border-radius:6px;">`; }
+function stockText(item){ if (item.stock_amount === undefined || item.stock_amount === null) return "N/A"; const n = parseFloat(item.stock_amount); return isNaN(n) ? "N/A" : String(Math.round(n)); }
+
 function escapeHtml(str) {
   if (str === undefined || str === null) return "";
   return String(str)
@@ -72,6 +76,48 @@ function renderSaved(allData) {
       const id = btn.getAttribute("data-remove-id");
       saveFavourites(loadFavourites().filter((savedId) => savedId !== id));
       renderSaved(allData);
+    });
+  });
+
+  // Open a saved book: tap a row to expand it (cover + contents +
+  // description), just like opening a book in the main catalogue.
+  list.querySelectorAll(".product").forEach((card) => {
+    card.style.cursor = "pointer";
+    card.setAttribute("role", "button");
+    card.setAttribute("tabindex", "0");
+    const togglePanel = () => {
+      const existing = card.nextElementSibling;
+      if (existing && existing.classList.contains("catalogue-expanded-panel")) {
+        existing.remove();
+        return;
+      }
+      document.querySelectorAll(".catalogue-expanded-panel").forEach((el) => el.remove());
+      const id = card.querySelector(".remove-btn").getAttribute("data-remove-id");
+      const item = items.find((it) => favouriteId(it) === id);
+      if (!item) return;
+      const panel = document.createElement("div");
+      panel.className = "catalogue-expanded-panel";
+      panel.innerHTML = `
+        <h2>${escapeHtml(item.title)}</h2>
+        <div class="price panel-price">${formatPrice(item.start_price)}</div>
+        <div class="expanded-photos">${coverFullImg(item)}<div class="expanded-contents">${contentsImg(item)}</div></div>
+        <p>${escapeHtml(item.body || "No description available.")}</p>
+        <div class="stock-right">Stock: ${escapeHtml(stockText(item))}</div>
+        <button class="close-btn close-btn-bottom" style="display:block;width:100%;padding:14px;font-size:18px;margin-top:16px;">\u2715 Close</button>
+      `;
+      panel.querySelectorAll(".close-btn").forEach((btn) => btn.addEventListener("click", () => panel.remove()));
+      card.after(panel);
+      panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    };
+    card.addEventListener("click", (e) => {
+      if (e.target.closest(".remove-btn")) return;
+      togglePanel();
+    });
+    card.addEventListener("keydown", (e) => {
+      if ((e.key === "Enter" || e.key === " ") && !e.target.closest(".remove-btn")) {
+        e.preventDefault();
+        togglePanel();
+      }
     });
   });
 
