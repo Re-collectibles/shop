@@ -271,13 +271,14 @@ function createFeaturedCard(item, index) {
     <div class="price">${formatPrice(item.start_price)}</div>
   `;
 
+  attachCardFavButton(div, item);
   const showMore = div.querySelector(".show-more");
   showMore.addEventListener("click", (e) => {
     e.stopPropagation();
     appendExpandedItem(item);
   });
   showMore.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") {
+    if ((e.key === "Enter" || e.key === " ") && !e.target.closest(".fav-btn")) {
       e.preventDefault();
       e.stopPropagation();
       appendExpandedItem(item);
@@ -290,7 +291,7 @@ function createFeaturedCard(item, index) {
   div.setAttribute("tabindex", "0");
   div.addEventListener("click", () => appendExpandedItem(item));
   div.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") {
+    if ((e.key === "Enter" || e.key === " ") && !e.target.closest(".fav-btn")) {
       e.preventDefault();
       appendExpandedItem(item);
     }
@@ -340,7 +341,8 @@ function renderExpandedList() {
       <button class="close-btn close-btn-bottom" style="display:block;width:100%;padding:14px;font-size:18px;margin-top:16px;">✕ Close</button>
     `;
 
-    container.appendChild(div);
+    attachPanelFavButton(div, item);
+      container.appendChild(div);
 
     div.querySelectorAll('.close-btn').forEach(btn => btn.addEventListener('click', () => {
       expandedItems = expandedItems.filter(x => toUniqueId(x) !== id);
@@ -416,7 +418,8 @@ function renderAllProducts(products) {
         <div class="stock-right">Stock: ${escapeHtml(stock)}</div>
       `;
 
-      const togglePanel = () => {
+      attachCardFavButton(div, p);
+       const togglePanel = () => {
         const existingPanel = div.nextElementSibling;
         if (existingPanel && existingPanel.classList.contains('catalogue-expanded-panel')) {
           existingPanel.remove();
@@ -437,6 +440,7 @@ function renderAllProducts(products) {
           <button class="close-btn close-btn-bottom" style="display:block;width:100%;padding:14px;font-size:18px;margin-top:16px;">✕ Close</button>
         `;
 
+        attachPanelFavButton(panel, p);
         panel.querySelectorAll('.close-btn').forEach(btn => btn.addEventListener('click', () => panel.remove()));
         div.after(panel);
         panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -449,11 +453,11 @@ function renderAllProducts(products) {
       div.setAttribute("role", "button");
       div.setAttribute("tabindex", "0");
       div.addEventListener("click", (e) => {
-        if (e.target.closest(".show-more")) return; // already handled above
+        if (e.target.closest(".show-more") || e.target.closest(".fav-btn")) return; // already handled above
         togglePanel();
       });
       div.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
+        if ((e.key === "Enter" || e.key === " ") && !e.target.closest(".fav-btn")) {
           e.preventDefault();
           togglePanel();
         }
@@ -480,3 +484,103 @@ const toggleBackToTop = () => backToTopBtn.classList.toggle("visible", window.sc
 window.addEventListener("scroll", toggleBackToTop, { passive: true });
 toggleBackToTop();
 backToTopBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+// Favourites — saved in the visitor's own browser (localStorage), keyed by product ID.
+const FAVOURITES_KEY = "re-collectibles-favourites";
+function favouriteId(item) {
+  return String((item && (item.product_id_for_member || item.sku)) || "").trim();
+}
+function loadFavourites() {
+  try {
+    const raw = localStorage.getItem(FAVOURITES_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.filter((id) => typeof id === "string" && id) : [];
+  } catch (e) {
+    return [];
+  }
+}
+function saveFavourites(ids) {
+  try {
+    localStorage.setItem(FAVOURITES_KEY, JSON.stringify(ids));
+  } catch (e) {}
+}
+function isFavourite(id) {
+  return !!id && loadFavourites().indexOf(id) !== -1;
+}
+function toggleFavourite(id) {
+  if (!id) return false;
+  const favs = loadFavourites();
+  const at = favs.indexOf(id);
+  const saved = at === -1;
+  if (saved) favs.push(id);
+  else favs.splice(at, 1);
+  saveFavourites(favs);
+  updateSavedCount();
+  refreshFavUI(id);
+  return saved;
+}
+function updateSavedCount() {
+  const countEl = document.getElementById("saved-count");
+  if (countEl) countEl.textContent = String(loadFavourites().length);
+}
+function syncFavButton(btn, id) {
+  const saved = isFavourite(id);
+  btn.classList.toggle("favourited", saved);
+  btn.setAttribute("aria-pressed", saved ? "true" : "false");
+  if (btn.classList.contains("fav-btn-panel")) {
+    btn.innerHTML = saved ? "&hearts; Saved to favourites" : "&#9825; Save to favourites";
+  } else {
+    btn.textContent = saved ? "\u2665" : "\u2661";
+  }
+}
+function refreshFavUI(id) {
+  if (!id) return;
+  const saved = isFavourite(id);
+  document.querySelectorAll('[data-fav-id="' + CSS.escape(id) + '"]').forEach((el) => {
+    if (el.classList.contains("product") || el.classList.contains("catalogue-expanded-panel")) el.classList.toggle("favourited", saved);
+    if (el.classList.contains("fav-btn") || el.classList.contains("fav-btn-panel")) syncFavButton(el, id);
+  });
+}
+function refreshAllFavUI() {
+  document.querySelectorAll(".fav-btn, .fav-btn-panel").forEach((btn) => syncFavButton(btn, btn.dataset.favId));
+  document.querySelectorAll(".product[data-fav-id], .catalogue-expanded-panel[data-fav-id]").forEach((el) => el.classList.toggle("favourited", isFavourite(el.dataset.favId)));
+}
+function attachCardFavButton(cardEl, item) {
+  const id = favouriteId(item);
+  if (!id) return;
+  cardEl.dataset.favId = id;
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "fav-btn";
+  btn.dataset.favId = id;
+  btn.setAttribute("aria-label", "Save to favourites");
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    toggleFavourite(id);
+  });
+  syncFavButton(btn, id);
+  cardEl.appendChild(btn);
+  cardEl.classList.toggle("favourited", isFavourite(id));
+}
+function attachPanelFavButton(panelEl, item) {
+  const id = favouriteId(item);
+  if (!id) return;
+  panelEl.dataset.favId = id;
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "fav-btn-panel";
+  btn.dataset.favId = id;
+  btn.addEventListener("click", () => toggleFavourite(id));
+  syncFavButton(btn, id);
+  const closeBtn = panelEl.querySelector(".close-btn");
+  if (closeBtn) closeBtn.before(btn);
+  else panelEl.appendChild(btn);
+  panelEl.classList.toggle("favourited", isFavourite(id));
+}
+updateSavedCount();
+window.addEventListener("storage", (e) => {
+  if (e.key === FAVOURITES_KEY) {
+    updateSavedCount();
+    refreshAllFavUI();
+  }
+});

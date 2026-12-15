@@ -785,6 +785,112 @@ body {
   }
 }
 
+/* Favourites (saved books) */
+.fav-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--parchment);
+  background: rgba(255, 253, 247, 0.92);
+  color: var(--ink-light);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.fav-btn:hover {
+  transform: scale(1.12);
+  border-color: var(--gold);
+  color: var(--rust);
+}
+.fav-btn.favourited {
+  color: var(--rust);
+  border-color: var(--rust);
+}
+.product.favourited {
+  border: 2px solid var(--gold);
+  background: #fffaf0;
+  box-shadow: var(--shadow-hover);
+}
+.product h2 {
+  padding-right: 36px;
+}
+.catalogue-expanded-panel.favourited,
+.expanded-card.favourited {
+  border: 2px solid var(--gold);
+}
+.fav-btn-panel {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin-top: 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--gold);
+  background: #fffdf7;
+  color: var(--rust);
+  font-family: var(--font-body);
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.fav-btn-panel:hover {
+  background: var(--rust-pale);
+}
+.fav-btn-panel.favourited {
+  background: var(--rust);
+  border-color: var(--rust);
+  color: var(--cream);
+}
+.saved-empty {
+  text-align: center;
+  color: var(--ink-light);
+  font-size: 17px;
+  margin: 32px 0;
+}
+.saved-count-line {
+  text-align: center;
+  color: var(--ink-light);
+  font-size: 15px;
+  margin: 0 0 16px;
+}
+.saved-back-link {
+  display: block;
+  text-align: center;
+  margin-bottom: 16px;
+  font-size: 15px;
+}
+.remove-btn {
+  margin-top: 12px;
+  padding: 8px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--rust);
+  background: transparent;
+  color: var(--rust);
+  font-family: var(--font-body);
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.remove-btn:hover {
+  background: var(--rust);
+  color: white;
+}
+@media (max-width: 600px) {
+  .fav-btn {
+    width: 30px;
+    height: 30px;
+    font-size: 15px;
+  }
+}
+
 @media (max-width: 860px) {
   .expanded-photos {
     display: block;

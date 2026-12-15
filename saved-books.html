@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saved books — Re-collectibles Bookshop & More</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Lora:ital,wght@0,400;0,500;1,400&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .site-nav {
+      background: var(--ink);
+      display: flex;
+      justify-content: center;
+      border-bottom: 1px solid rgba(184,146,42,0.25);
+    }
+    .site-nav a {
+      font-family: var(--font-body);
+      font-size: 12.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(248,243,232,0.7);
+      text-decoration: none;
+      padding: 10px 22px;
+      border-bottom: 2px solid transparent;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .site-nav a:hover,
+    .site-nav a.active {
+      color: var(--gold-light);
+      border-bottom-color: var(--gold);
+    }
+    .new-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--rust);
+      display: inline-block;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.3; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="top-header">
+    <div class="header-inner">
+      <div class="header-flag-title">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/3/3e/Flag_of_New_Zealand.svg" alt="NZ Flag" class="flag">
+        <div class="header-title-block">
+          <div class="header-eyebrow">Est. Whanganui, New Zealand</div>
+          <h1>Re-collectibles</h1>
+          <div class="header-subtitle">Bookshop &amp; More</div>
+        </div>
+      </div>
+      <div class="header-divider"></div>
+      <div class="header-right">
+        <div class="header-info-row">
+          <span class="info-icon">✉</span>
+          <span>Enquiries &amp; photos: <a href="mailto:malcparknz@gmail.com">malcparknz@gmail.com</a></span>
+        </div>
+        <div class="header-info-row">
+          <span class="info-icon">📦</span>
+          <span>Shipping to be calculated</span>
+        </div>
+        <div class="header-info-row stock-row">
+          <span class="info-icon">📚</span>
+          <span id="total-stock">Loading catalogue…</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-rule">
+      <span class="rule-ornament">❧</span>
+    </div>
+  </header>
+
+  <!-- Nav -->
+  <nav class="site-nav" aria-label="Site navigation">
+    <a href="index.html">Full Catalogue</a>
+    <a href="new-listings.html" style="display:inline-flex;align-items:center;gap:6px;">
+      <span class="new-dot"></span> New Listings
+    </a>
+    <a href="saved-books.html" id="saved-books-btn" class="active">&hearts; Saved books (<span id="saved-count">0</span>)</a>
+</nav>
+
+
+  <!-- Saved books -->
+<section class="catalogue-section">
+  <div class="section-header">
+    <div class="section-rule"></div>
+    <h2 class="section-title">
+      <span class="section-title-deco">✦</span>
+      Saved Books
+      <span class="section-title-deco">✦</span>
+    </h2>
+    <div class="section-rule"></div>
+  </div>
+  <p class="saved-back-link"><a href="index.html">&larr; Back to the shop</a></p>
+  <p class="saved-count-line"><span id="saved-count-page">0</span> saved books</p>
+  <div id="product-list"></div>
+  <p id="saved-empty" class="saved-empty" hidden>No saved books yet. Tap the &hearts; on any book in the shop to save it here.</p>
+</section>
+
+<!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-ornament">❦</div>
+    <p>Re-collectibles Bookshop &amp; More · Whanganui, New Zealand</p>
+    <p><a href="mailto:malcparknz@gmail.com">malcparknz@gmail.com</a></p>
+    <p><a href="privacy.html">Privacy &amp; search settings</a></p>
+  </footer>
+<button id="back-to-top" class="back-to-top" type="button" aria-label="Back to top" title="Back to top">&uarr;</button>
+
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script src="analytics.js"></script>
+  <script src="saved-books.js"></script>
+</body>
+</html>
