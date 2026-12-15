@@ -16,7 +16,11 @@ function coverThumbImg(item){ const ph = photoFor(item); if(!ph || !ph.cover) re
    the title, subtitle or description (same matching as search). Macrons are
    ignored, so "maori" also matches "Māori". Picking a subject lists its books
    highest-price first instead of the usual random order, so browsing is
-   stable. Search still works on top of a picked subject. */
+   stable — and books with the subject in the title or subtitle lead, with
+   books that only mention it in the description after them, so a passing
+   mention never outranks a book that is actually about the subject. Search
+   still works on top of a picked subject. Subjects cover areas (islands and
+   regions, with their town names) and topics (war, maritime, railways...). */
 const SUBJECTS = [
   { group: "Islands" },
   { id: "north-island", label: "North Island", words: ["northland","whangarei","bay of islands","kerikeri","kaikohe","kaitaia","russell","hokianga","cape reinga","auckland","waikato","hamilton","cambridge","te awamutu","matamata","huntly","morrinsville","raglan","coromandel","thames","whitianga","whangamata","bay of plenty","tauranga","rotorua","whakatane","opotiki","taupo","turangi","king country","te kuiti","taumarunui","taranaki","new plymouth","hawera","stratford","eltham","inglewood","waitara","whanganui","wanganui","manawatu","palmerston north","feilding","levin","foxton","dannevirke","taihape","hawke","napier","hastings","wairoa","waipukurau","havelock north","wairarapa","masterton","carterton","greytown","featherston","martinborough","wellington","porirua","hutt","kapiti","paraparumu","otaki"] },
@@ -44,7 +48,20 @@ const SUBJECTS = [
   { id: "southland", label: "Southland", words: ["southland","invercargill","gore","te anau","fiordland","milford"] },
   { group: "Topics" },
   { id: "maori", label: "Māori", words: ["maori","iwi","hapu","waka","marae","waitangi","treaty","tangata whenua","kaumatua","haka","hongi","moko"] },
-  { id: "war", label: "War", words: ["war","wartime","ww1","ww2","world war","gallipoli","anzac","military","soldier","battle","army","navy","air force","rnzaf","trench","veteran","somme","passchendaele","el alamein","vietnam","korea"] },
+  { id: "war", label: "War", words: ["war","wartime","ww1","ww2","world war","gallipoli","anzac","military","soldier","battle","army","navy","air force","rnzaf","trench","veteran","somme","passchendaele","el alamein","vietnam","korea","regiment","battalion"] },
+  { id: "maritime", label: "Maritime & Ships", words: ["ship","shipping","maritime","boat","yacht","ferry","harbour","sail","seafarer","naval","wreck"] },
+  { id: "railways", label: "Railways & Trams", words: ["railway","rail","train","locomotive","tram"] },
+  { id: "road-transport", label: "Road & Transport", words: ["transport","road","coach","truck","motor"] },
+  { id: "aviation", label: "Aviation", words: ["aviation","aircraft","pilot","aeroplane","airplane","flying"] },
+  { id: "hunting-fishing", label: "Hunting & Fishing", words: ["hunt","fish","trout","deer","duckshoot","angl"] },
+  { id: "family", label: "Family & Genealogy", words: ["family","genealog","ancestor","descendant"] },
+  { id: "church-school", label: "Church & School", words: ["church","school","education","college"] },
+  { id: "gold-mining", label: "Gold & Mining", words: ["gold","mining","miner","goldfield"] },
+  { id: "natural-history", label: "Natural History", words: ["bird","plant","flora","fauna","geology","butterfl","moth","tree","flower","insect","shell"] },
+  { id: "art-photo", label: "Art & Photography", words: ["artist","painting","photography","artwork","sculpture"] },
+  { id: "biography", label: "Biography & Memoir", words: ["biograph","memoir","memories","autobiograph"] },
+  { id: "sport", label: "Sport", words: ["rugby","cricket","sport","racing","horse","football"] },
+  { id: "farming", label: "Farming & Country", words: ["farm","station","rural","sheep","cattle","wool"] },
 ];
 function normSubjectText(s){ return (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
 /* Subject panel layout: right-hand column on wide screens, dropdown above the books on phones. */
@@ -226,8 +243,14 @@ function updateFeaturedSearching() {
         renderAllProducts(orderCatalogue(list));
         updateSearchCount(list.length, false);
       } else {
-        const byPrice = [...list].sort((a, b) => (b.start_price || 0) - (a.start_price || 0));
-        renderAllProducts(byPrice);
+        // Subject picked: books with the subject in the title or subtitle
+        // lead, then books that only mention it in the description — each
+        // tier highest-price first, so a passing mention never outranks a
+        // book that is actually about the subject.
+        const byPrice = arr => [...arr].sort((a, b) => (b.start_price || 0) - (a.start_price || 0));
+        const titleTier = list.filter(item => subjectTitleMatches(item, activeSubject));
+        const bodyTier = list.filter(item => !subjectTitleMatches(item, activeSubject));
+        renderAllProducts([...byPrice(titleTier), ...byPrice(bodyTier)]);
         updateSearchCount(list.length, true, activeSubject.label, '"' + activeSubject.label + '"');
       }
       return;
@@ -261,6 +284,12 @@ searchInput.addEventListener("input", () => {
   let activeSubject = null;
   function subjectMatches(item, subject) {
     const text = normSubjectText((item.title || "") + " " + (item.subtitle || "") + " " + (item.body || ""));
+    return subject.words.some(w => wordStartsIn(text, normSubjectText(w)));
+  }
+  // Same test, but title and subtitle only — used to rank a subject's books
+  // so the books actually about the subject lead the list.
+  function subjectTitleMatches(item, subject) {
+    const text = normSubjectText((item.title || "") + " " + (item.subtitle || ""));
     return subject.words.some(w => wordStartsIn(text, normSubjectText(w)));
   }
   function buildSubjectPanel() {
