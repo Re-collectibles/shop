@@ -660,8 +660,8 @@ body {
   body.home .top-header { order: 1; }
   body.home .site-nav { order: 2; }
   body.home .search-wrapper { order: 3; }
-  body.home .featured-section { order: 4; }
-  body.home .catalogue-section { order: 5; }
+  body.home .catalogue-section { order: 4; }
+  body.home .featured-section { order: 5; }
   body.home .site-footer { order: 6; }
   .top-header {
     padding: 12px 12px 0;
