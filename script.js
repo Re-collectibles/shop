@@ -279,7 +279,6 @@ function renderExpandedList() {
     }
 
     div.innerHTML = `
-      <button class="close-btn" data-close-id="${encodeURIComponent(id)}">✕ Close</button>
       <h2>${escapeHtml(title)}</h2>
       ${coverImg(item)}
       <p>${escapeHtml(body)}</p>
@@ -350,7 +349,6 @@ function renderAllProducts(products) {
         const panel = document.createElement('div');
         panel.className = 'catalogue-expanded-panel';
         panel.innerHTML = `
-          <button class="close-btn">✕ Close</button>
           <h2>${escapeHtml(title)}</h2>
           ${coverImg(p)}
           <p>${escapeHtml(body)}</p>
