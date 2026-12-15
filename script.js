@@ -11,7 +11,7 @@ function contentsImg(item){ const ph = photoFor(item); if(!ph || !ph.contents) r
 /* Cap photo sizes on wide (desktop) screens; phones keep full-width photos */
 (function(){
   const st = document.createElement("style");
-  st.textContent = "@media (min-width:700px){ img.shop-cover{max-width:320px;display:block;margin:0 auto 8px;} img.shop-contents{max-width:520px;display:block;margin:0 auto;} }";
+  st.textContent = "@media (min-width:700px){ img.shop-cover{max-width:380px;display:block;margin:0 auto 8px;} img.shop-contents{max-width:400px;display:block;margin:0 auto;} }";
   document.head.appendChild(st);
 })();
 let top300 = [];
