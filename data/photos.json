@@ -2752,7 +2752,7 @@
  },
  "PR1730109521": {
   "contents": "https://storage.googleapis.com/prod-photo-store-bucket/3912672675819528713",
-  "cover": null
+  "cover": "https://storage.googleapis.com/prod-photo-store-bucket/3912672670096244437"
  },
  "PR1730109522": {
   "contents": "https://storage.googleapis.com/prod-photo-store-bucket/3912672869037422686",
@@ -8554,8 +8554,8 @@
   "cover": "https://storage.googleapis.com/prod-photo-store-bucket/3889794162706263776"
  },
  "PR3194": {
-  "contents": "https://storage.googleapis.com/prod-photo-store-bucket/3889794072766651259",
-  "cover": "https://storage.googleapis.com/prod-photo-store-bucket/3889794068877009149"
+  "contents": "https://storage.googleapis.com/prod-photo-store-bucket/3932967240035302447",
+  "cover": "https://storage.googleapis.com/prod-photo-store-bucket/3932967023315270071"
  },
  "PR3195": {
   "contents": "https://storage.googleapis.com/prod-photo-store-bucket/3889794032796487900",
