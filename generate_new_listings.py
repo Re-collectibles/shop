@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 generate_new_listings.py
-Compares the two most-recent TradeMe CSV exports in data/
+Compares the two most-recent genuine Trade Me CSV exports in data/
 and writes data/new_listings.json with items that appear in
 the latest CSV but not the previous one.
 
@@ -29,7 +29,7 @@ def csv_sort_key(path):
     Extract a sortable datetime from filenames like:
       ProductExportTradeMe260408_164022.csv  -> 2026-04-08 16:40:22
       EXPORT10-5-26.csv                      -> 2026-05-10
-    Falls back to file mtime so nothing is excluded.
+    Undated filenames sort as the oldest file instead.
     """
     name = os.path.basename(path)
     # Pattern: 6-digit date YYMMDD + optional _HHMMSS
@@ -50,16 +50,13 @@ def csv_sort_key(path):
             return datetime.strptime(f"{d}-{mo}-{y}", "%d-%m-%Y")
         except ValueError:
             pass
-    return datetime.fromtimestamp(os.path.getmtime(path))
+    return datetime(1970, 1, 1)
 
 
 def unique_key(row):
-    """Stable identity for a listing row."""
-    return (
-        row.get("listing_id") or
-        row.get("id") or
-        (row.get("title", "") + "||" + str(row.get("start_price", "")))
-    )
+    """Stable identity for a listing row: product_id_for_member (the PR code)."""
+    return (row.get("product_id_for_member") or "").strip()
+
 
 
 def load_csv(path):
@@ -70,6 +67,8 @@ def load_csv(path):
             if any([row.get("title"), row.get("body"),
                     row.get("start_price"), row.get("stock_amount")]):
                 k = unique_key(row)
+                if not k:
+                    continue
                 rows[k] = row
     return rows
 
@@ -86,8 +85,8 @@ def clean_price(val):
 # ── main ─────────────────────────────────────────────────────────────────────
 
 def main():
-    csvs = sorted(
-        glob.glob(os.path.join(DATA_DIR, "*.csv")),
+    csvs = sorted(  # only genuine dated Trade Me exports; see filter below
+        [p for p in glob.glob(os.path.join(DATA_DIR, "*.csv")) if not os.path.basename(p).lower().endswith("-instock.csv") and (os.path.basename(p).startswith("ProductExportTradeMe") or os.path.basename(p).startswith("EXPORT"))],
         key=csv_sort_key
     )
 
@@ -133,7 +132,8 @@ def main():
             except (ValueError, TypeError):
                 stock = None
             new_items.append({
-                "listing_id":    row.get("listing_id") or row.get("id") or "",
+                "listing_id":    key,
+                "product_id_for_member": key,
                 "title":         row.get("title", "Untitled"),
                 "body":          row.get("body", ""),
                 "start_price":   price,
