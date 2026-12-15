@@ -96,9 +96,6 @@ function loadCatalogue(csvPath) {
         }
       });
 
-      // Only show items actually in stock — sold-out (stock 0) rows stay out of the shop.
-      allData = allData.filter(item => (item.stock_amount ?? 0) > 0);
-
       computeAndShowTotalStock(allData);
       updateSearchCount(allData.length, false);
 
