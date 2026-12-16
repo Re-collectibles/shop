@@ -33,7 +33,7 @@ body {
   background-color: var(--cream);
   background-image:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
-  color: var(--ink);
+  color: #000;
   margin: 0;
   padding: 0;
   min-height: 100vh;
@@ -431,7 +431,8 @@ a:hover {
 .truncated {
   font-size: 13.5px;
   line-height: 1.5;
-  color: var(--ink);
+  color: #000;
+  font-weight: 500;
   display: -webkit-box;
   -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
@@ -442,7 +443,8 @@ a:hover {
 .product p {
   font-size: 14px;
   line-height: 1.6;
-  color: var(--ink);
+  color: #000;
+  font-weight: 500;
   margin: 0 0 8px;
   white-space: pre-line;
 }
