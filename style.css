@@ -616,7 +616,12 @@ a:hover {
 
 @media (max-width: 600px) {
   .featured { grid-template-columns: repeat(2, 1fr); }
-  #product-list { grid-template-columns: 1fr; }
+  #product-list { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  #product-list .product { padding: 6px 6px 28px; min-height: 0; }
+  #product-list .product img { height: 72px; object-fit: cover; }
+  #product-list .product h2 { font-size: 12.5px; }
+  #product-list .product .truncated { display: none; }
+  #product-list .product .show-more { display: none; }
   .search-wrapper { padding: 0 10px; }
 }
 
