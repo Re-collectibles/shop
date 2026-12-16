@@ -209,6 +209,22 @@ function loadCatalogue(csvPath) {
       const orderedAllDisplay = orderCatalogue(allData);
       renderAllProducts(orderedAllDisplay);
 
+      /* Changed-books view survives a reload (it is kept in localStorage):
+         if test mode is on and the flag is set, put the shop straight
+         onto the changed books. */
+      if (isPreviewMode() && isChangedOnly()) {
+        showChangedOnly = true;
+        const featList = document.getElementById("featured-list");
+        if (featList) featList.style.display = "none";
+        const featHead = document.querySelector(".featured-section > .section-header");
+        if (featHead) featHead.style.display = "none";
+        const searchWrap = document.querySelector(".search-wrapper");
+        if (searchWrap) searchWrap.style.display = "none";
+        const changedBtn = document.getElementById("preview-changed-btn");
+        if (changedBtn) changedBtn.textContent = "Back to full catalogue";
+        applyCatalogueView();
+      }
+
       // ?unsave=PR1,PR2 — remove listed items from favourites (used to
       // clear fixed books out of Saved books after Malcolm's check list
       // is shortened; the parameter is then removed from the URL).
@@ -290,6 +306,11 @@ function updateFeaturedSearching() {
     const query = searchInput.value.trim().toLowerCase();
     updateFeaturedSearching();
     let list = allData;
+    /* Changed-books view: only the books with a queued edit. */
+    if (showChangedOnly) {
+      const prs = changedPrs();
+      list = list.filter((item) => prs.has(favouriteId(item)));
+    }
     if (activeSubject) list = list.filter(item => subjectMatches(item, activeSubject));
     if (!query) {
       searchTracker?.cancel();
@@ -388,6 +409,14 @@ searchInput.addEventListener("input", () => {
     }
   }
   let activeSubject = null;
+  /* Changed-books view (Dec 2026): while testing edits, show only the
+     books that have a queued edit, as a separate page — so Malcolm can
+     review all his changes in one place instead of hunting through the
+     full catalogue. */
+  let showChangedOnly = false;
+  function changedPrs() {
+    return new Set(loadEditQueue().map((e) => e.pr));
+  }
   function subjectMatches(item, subject) {
     // Category equals subject matter: a book belongs in a subject only if
     // the book is ABOUT that subject. A word in the title or description is
@@ -552,26 +581,61 @@ function createFeaturedCard(item, index) {
 
   const title = item.title || "Untitled";
   const truncated = truncateText(item.body || "", 220);
+  const body = item.body || "No description available.";
+  const price = formatPrice(item.start_price);
+  let stock = "N/A";
+  if (item.stock_amount !== undefined && item.stock_amount !== null) {
+    const stockNum = parseFloat(item.stock_amount);
+    if (!isNaN(stockNum)) stock = Math.round(stockNum).toString();
+  }
 
   div.innerHTML = `
     <h2>${escapeHtml(title)}</h2>
     ${coverThumbImg(item)}
     <div class="truncated">${escapeHtml(truncated)}</div>
     <div class="show-more" role="button" tabindex="0">Read more</div>
-    <div class="${priceClassFor(item, "price")}">${formatPrice(item.start_price)}</div>
+    <div class="${priceClassFor(item, "price")}">${price}</div>
   `;
 
   attachCardFavButton(div, item);
+  /* Open the book right under its card, the same way a catalogue book
+     opens — not in a list at the bottom of the page, which only looked
+     like the page scrolling down. */
+  const togglePanel = () => {
+    const existingPanel = div.nextElementSibling;
+    if (existingPanel && existingPanel.classList.contains("catalogue-expanded-panel")) {
+      existingPanel.remove();
+      return;
+    }
+    document.querySelectorAll(".catalogue-expanded-panel").forEach((el) => el.remove());
+    const panel = document.createElement("div");
+    panel.className = "catalogue-expanded-panel";
+    panel.innerHTML = `
+      <button class="close-btn close-btn-top" aria-label="Close">✕</button>
+      <h2>${escapeHtml(title)}</h2>
+      <div class="${priceClassFor(item, "price panel-price")}">${price}</div>
+      <div class="expanded-photos">${coverImg(item)}<div class="expanded-contents">${contentsImg(item)}</div></div>
+      <p>${escapeHtml(body)}</p>
+      <div class="stock-right">Stock: ${escapeHtml(stock)}</div>
+      <div class="owner-edit-slot"></div>
+      <button class="close-btn close-btn-bottom" style="display:block;width:100%;padding:14px;font-size:18px;margin-top:16px;">✕ Close</button>
+    `;
+    attachPanelFavButton(panel, item);
+    attachOwnerEdit(panel, item);
+    panel.querySelectorAll(".close-btn").forEach((btn) => btn.addEventListener("click", () => panel.remove()));
+    div.after(panel);
+    panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  };
   const showMore = div.querySelector(".show-more");
   showMore.addEventListener("click", (e) => {
     e.stopPropagation();
-    appendExpandedItem(item);
+    togglePanel();
   });
   showMore.addEventListener("keydown", (e) => {
     if ((e.key === "Enter" || e.key === " ") && !e.target.closest(".fav-btn")) {
       e.preventDefault();
       e.stopPropagation();
-      appendExpandedItem(item);
+      togglePanel();
     }
   });
 
@@ -579,11 +643,14 @@ function createFeaturedCard(item, index) {
   div.style.cursor = "pointer";
   div.setAttribute("role", "button");
   div.setAttribute("tabindex", "0");
-  div.addEventListener("click", () => appendExpandedItem(item));
+  div.addEventListener("click", (e) => {
+    if (e.target.closest(".show-more") || e.target.closest(".fav-btn")) return;
+    togglePanel();
+  });
   div.addEventListener("keydown", (e) => {
     if ((e.key === "Enter" || e.key === " ") && !e.target.closest(".fav-btn")) {
       e.preventDefault();
-      appendExpandedItem(item);
+      togglePanel();
     }
   });
 
@@ -943,6 +1010,29 @@ function updateEditQueueCount() {
    nothing changes for anyone else. Turning it off (or clearing the list)
    puts the shop back exactly as it was. */
 const PREVIEW_KEY = "re-collectibles-edit-preview";
+/* Changed-books view flag — kept in localStorage so it survives the
+   reload that test mode does. */
+const CHANGED_KEY = "re-collectibles-changed-only";
+function isChangedOnly() {
+  try { return localStorage.getItem(CHANGED_KEY) === "1"; } catch (e) { return false; }
+}
+function setChangedOnly(on) {
+  try {
+    if (on) localStorage.setItem(CHANGED_KEY, "1");
+    else localStorage.removeItem(CHANGED_KEY);
+  } catch (e) {}
+  showChangedOnly = !!on;
+  const featList = document.getElementById("featured-list");
+  if (featList) featList.style.display = on ? "none" : "";
+  const featHead = document.querySelector(".featured-section > .section-header");
+  if (featHead) featHead.style.display = on ? "none" : "";
+  const searchWrap = document.querySelector(".search-wrapper");
+  if (searchWrap) searchWrap.style.display = on ? "none" : "";
+  const changedBtn = document.getElementById("preview-changed-btn");
+  if (changedBtn) changedBtn.textContent = on ? "Back to full catalogue" : "See changed books";
+  if (typeof applyCatalogueView === "function") applyCatalogueView();
+  if (on) window.scrollTo({ top: 0, behavior: "smooth" });
+}
 function isPreviewMode() {
   try { return localStorage.getItem(PREVIEW_KEY) === "1"; } catch (e) { return false; }
 }
@@ -974,6 +1064,20 @@ function setPreviewMode(on) {
     if (on) localStorage.setItem(PREVIEW_KEY, "1");
     else localStorage.removeItem(PREVIEW_KEY);
   } catch (e) {}
+  /* Leaving test mode also leaves the changed-books page, so the shop
+     comes back whole. */
+  if (!on) {
+    try { localStorage.removeItem(CHANGED_KEY); } catch (e) {}
+    showChangedOnly = false;
+    const featList = document.getElementById("featured-list");
+    if (featList) featList.style.display = "";
+    const featHead = document.querySelector(".featured-section > .section-header");
+    if (featHead) featHead.style.display = "";
+    const searchWrap = document.querySelector(".search-wrapper");
+    if (searchWrap) searchWrap.style.display = "";
+    const changedBtn = document.getElementById("preview-changed-btn");
+    if (changedBtn) changedBtn.textContent = "See changed books";
+  }
   updateOwnerUI();
   /* Reload so the whole shop — catalogue, featured row, search — is
      rebuilt from the edited copies (or back from the originals). The
@@ -983,6 +1087,13 @@ function setPreviewMode(on) {
 /* Validate and queue one edit. One entry per book — saving again for the
    same PR replaces the earlier edit. Returns { ok: true, entry } or
    { ok: false, error }. Kept separate from the form so it can be tested. */
+function normBody(s) {
+  /* The catalogue body comes from the CSV with \r\n line endings, but a
+     textarea hands the text back with \n only — so compare the two on
+     the same footing, or an untouched description would read as
+     "changed". */
+  return String(s || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n").trim();
+}
 function saveEditProposal(item, fields) {
   const pr = favouriteId(item);
   if (!pr) return { ok: false, error: "Could not tell which book this is." };
@@ -991,7 +1102,7 @@ function saveEditProposal(item, fields) {
   if (title.length > 200) return { ok: false, error: "The title is too long (200 characters max)." };
   const price = parseFloat(String(fields.price || "").trim());
   if (!isFinite(price) || price <= 0 || price > 100000) return { ok: false, error: "Enter a price above $0 (numbers only, e.g. 28.50)." };
-  const body = String(fields.body || "").trim();
+  const body = normBody(fields.body);
   if (!body) return { ok: false, error: "The description cannot be empty." };
   const q = loadEditQueue();
   const existing = q.find((e) => e.pr === pr);
@@ -1005,7 +1116,7 @@ function saveEditProposal(item, fields) {
     price: Math.round(price * 100) / 100,
     oldPrice: existing ? existing.oldPrice : (Number(item.start_price) || 0),
     body: body,
-    oldBody: existing ? existing.oldBody : (item.body || ""),
+    oldBody: existing ? existing.oldBody : normBody(item.body || ""),
     swapPhotos: !!fields.swapPhotos,
     pushToTradeMe: !!fields.pushToTradeMe,
     at: new Date().toISOString()
@@ -1146,16 +1257,30 @@ function openEditQueuePanel() {
     html += `<div class="edit-queue-item"><strong>${escapeHtml(e.pr)}</strong> — ${escapeHtml(e.title)}<br><span>${changes.join("<br>")}</span><br><button type="button" class="edit-queue-remove" data-pr="${escapeHtml(e.pr)}">Remove</button></div>`;
   });
   html += `<button type="button" class="owner-test-btn">${isPreviewMode() ? "Stop testing — back to the live shop" : "Test my edits on the shop"}</button>
+    <button type="button" class="owner-changed-btn">See changed books</button>
     <button type="button" class="owner-copy-queue-btn">Copy list for Muse</button>
     <button type="button" class="edit-queue-clear">Clear list</button>
     <button type="button" class="edit-queue-close">Close</button>`;
   wrap.innerHTML = html;
   document.body.appendChild(wrap);
+  wrap.querySelector(".owner-changed-btn").addEventListener("click", () => {
+    if (!loadEditQueue().length) return;
+    /* Jump to the changed-books page. If test mode is off, turn it on
+       first — the page reloads, and the changed-only flag (kept in
+       localStorage) puts the shop straight onto the changed books. */
+    closeEditQueuePanel();
+    setChangedOnly(true);
+    if (!isPreviewMode()) setPreviewMode(true);
+  });
   wrap.querySelector(".owner-test-btn").addEventListener("click", (e) => {
     if (!loadEditQueue().length) {
       e.target.textContent = "Nothing to test yet — save an edit first";
       return;
     }
+    /* Close this panel first, then switch test mode — the page reloads
+       either way, and a lingering panel made it look as if the tap had
+       done nothing. */
+    closeEditQueuePanel();
     setPreviewMode(!isPreviewMode());
   });
   wrap.querySelectorAll(".edit-queue-remove").forEach((btn) => btn.addEventListener("click", () => {
@@ -1182,6 +1307,13 @@ function updateOwnerUI() {
   if (toggle) toggle.textContent = isOwnerMode() ? "Shop owner: on" : "Shop owner";
   if (ownerBannerEl) ownerBannerEl.hidden = !isOwnerMode();
   if (previewBannerEl) previewBannerEl.hidden = !isPreviewMode();
+  /* The changed-books button shows how many books have an edit, so
+     Malcolm can see at a glance whether there is anything to review. */
+  const changedBtn = document.getElementById("preview-changed-btn");
+  if (changedBtn && !showChangedOnly) {
+    const n = loadEditQueue().length;
+    changedBtn.textContent = n ? `See changed books (${n})` : "See changed books";
+  }
   updateEditQueueCount();
 }
 /* Owner-mode wiring — runs on the shop home page only; every lookup is
@@ -1203,10 +1335,14 @@ function updateOwnerUI() {
     previewBannerEl.id = "preview-banner";
     previewBannerEl.className = "preview-banner";
     previewBannerEl.hidden = true;
-    previewBannerEl.innerHTML = `Testing your edits — what you see is only on your screen, not live yet. <button type="button" id="preview-banner-off">Stop testing — back to the live shop</button>`;
+    previewBannerEl.innerHTML = `Testing your edits — what you see is only on your screen, not live yet. <button type="button" id="preview-changed-btn">See changed books</button> <button type="button" id="preview-banner-off">Stop testing — back to the live shop</button>`;
     header.after(previewBannerEl);
     const stopBtn = previewBannerEl.querySelector("#preview-banner-off");
     if (stopBtn) stopBtn.addEventListener("click", () => setPreviewMode(false));
+    const changedBtn = previewBannerEl.querySelector("#preview-changed-btn");
+    if (changedBtn) changedBtn.addEventListener("click", () => {
+      setChangedOnly(!showChangedOnly);
+    });
   }
   const toggle = document.getElementById("owner-toggle");
   if (toggle) toggle.addEventListener("click", (e) => {
