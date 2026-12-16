@@ -268,6 +268,9 @@ function loadCatalogue(csvPath) {
       setTimeout(buildSubjectPanel, 0);
 
       rotationInterval = setInterval(() => {
+        /* Don't regenerate the featured row while a featured book is open —
+           re-rendering wipes the open panel and the book disappears. */
+        if (document.querySelector(".featured-section .catalogue-expanded-panel")) return;
         featured = pickRandomUniqueFrom(top300, 6);
         renderFeatured(true);
       }, 30000);
@@ -623,18 +626,15 @@ function createFeaturedCard(item, index) {
     const panel = document.createElement("div");
     panel.className = "catalogue-expanded-panel";
     panel.innerHTML = `
-      <button class="close-btn close-btn-top" aria-label="Close">✕</button>
       <h2>${escapeHtml(title)}</h2>
       <div class="${priceClassFor(item, "price panel-price")}">${price}</div>
       <div class="expanded-photos">${coverImg(item)}<div class="expanded-contents">${contentsImg(item)}</div></div>
       <p>${escapeHtml(body)}</p>
       <div class="stock-right">Stock: ${escapeHtml(stock)}</div>
       <div class="owner-edit-slot"></div>
-      <button class="close-btn close-btn-bottom" style="display:block;width:100%;padding:14px;font-size:18px;margin-top:16px;">✕ Close</button>
     `;
-    attachPanelFavButton(panel, item);
+    attachPanelButtons(panel, item);
     attachOwnerEdit(panel, item);
-    panel.querySelectorAll(".close-btn").forEach((btn) => btn.addEventListener("click", () => panel.remove()));
     div.after(panel);
     panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
   };
@@ -701,7 +701,6 @@ function renderExpandedList() {
     }
 
     div.innerHTML = `
-      <button class="close-btn close-btn-top" aria-label="Close">✕</button>
       <h2>${escapeHtml(title)}</h2>
       <div class="${priceClassFor(item, "price panel-price")}">${price}</div>
       <div class="expanded-photos">${coverImg(item)}<div class="expanded-contents">${contentsImg(item)}</div></div>
@@ -709,17 +708,11 @@ function renderExpandedList() {
       
       <div class="stock-right">Stock: ${escapeHtml(stock)}</div>
       <div class="owner-edit-slot"></div>
-      <button class="close-btn close-btn-bottom" style="display:block;width:100%;padding:14px;font-size:18px;margin-top:16px;">✕ Close</button>
     `;
 
-    attachPanelFavButton(div, item);
+    attachPanelButtons(div, item);
     attachOwnerEdit(div, item);
       container.appendChild(div);
-
-    div.querySelectorAll('.close-btn').forEach(btn => btn.addEventListener('click', () => {
-      expandedItems = expandedItems.filter(x => toUniqueId(x) !== id);
-      renderExpandedList();
-    }));
   });
 
   const last = container.lastElementChild;
@@ -804,7 +797,6 @@ function renderAllProducts(products) {
         const panel = document.createElement('div');
         panel.className = 'catalogue-expanded-panel';
         panel.innerHTML = `
-          <button class="close-btn close-btn-top" aria-label="Close">✕</button>
           <h2>${escapeHtml(title)}</h2>
           <div class="${priceClassFor(p, "price panel-price")}">${price}</div>
           <div class="expanded-photos">${coverImg(p)}<div class="expanded-contents">${contentsImg(p)}</div></div>
@@ -812,12 +804,10 @@ function renderAllProducts(products) {
           
           <div class="stock-right">Stock: ${escapeHtml(stock)}</div>
           <div class="owner-edit-slot"></div>
-          <button class="close-btn close-btn-bottom" style="display:block;width:100%;padding:14px;font-size:18px;margin-top:16px;">✕ Close</button>
         `;
 
-        attachPanelFavButton(panel, p);
+        attachPanelButtons(panel, p);
         attachOwnerEdit(panel, p);
-        panel.querySelectorAll('.close-btn').forEach(btn => btn.addEventListener('click', () => panel.remove()));
         div.after(panel);
         panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       };
@@ -903,7 +893,9 @@ function syncFavButton(btn, id) {
   const saved = isFavourite(id);
   btn.classList.toggle("favourited", saved);
   btn.setAttribute("aria-pressed", saved ? "true" : "false");
-  if (btn.classList.contains("fav-btn-panel")) {
+  if (btn.classList.contains("fav-btn-row")) {
+    btn.innerHTML = saved ? "&hearts; Saved" : "&#9825; Save";
+  } else if (btn.classList.contains("fav-btn-panel")) {
     btn.innerHTML = saved ? "&hearts; Saved to favourites" : "&#9825; Save to favourites";
   } else {
     btn.textContent = saved ? "\u2665" : "\u2661";
@@ -914,11 +906,11 @@ function refreshFavUI(id) {
   const saved = isFavourite(id);
   document.querySelectorAll('[data-fav-id="' + CSS.escape(id) + '"]').forEach((el) => {
     if (el.classList.contains("product") || el.classList.contains("catalogue-expanded-panel")) el.classList.toggle("favourited", saved);
-    if (el.classList.contains("fav-btn") || el.classList.contains("fav-btn-panel")) syncFavButton(el, id);
+    if (el.classList.contains("fav-btn") || el.classList.contains("fav-btn-panel") || el.classList.contains("fav-btn-row")) syncFavButton(el, id);
   });
 }
 function refreshAllFavUI() {
-  document.querySelectorAll(".fav-btn, .fav-btn-panel").forEach((btn) => syncFavButton(btn, btn.dataset.favId));
+  document.querySelectorAll(".fav-btn, .fav-btn-panel, .fav-btn-row").forEach((btn) => syncFavButton(btn, btn.dataset.favId));
   document.querySelectorAll(".product[data-fav-id], .catalogue-expanded-panel[data-fav-id]").forEach((el) => el.classList.toggle("favourited", isFavourite(el.dataset.favId)));
 }
 function attachCardFavButton(cardEl, item) {
@@ -938,20 +930,37 @@ function attachCardFavButton(cardEl, item) {
   cardEl.appendChild(btn);
   cardEl.classList.toggle("favourited", isFavourite(id));
 }
-function attachPanelFavButton(panelEl, item) {
+/* Opened-book buttons (Dec 2026): a small bold Save and a small bold Close
+   in a row at the TOP and at the FOOT of the listing, kept apart so a fat
+   finger on mobile doesn't hit the wrong one. Replaces the old full-width
+   Save button and the big full-width Close button. */
+function attachPanelButtons(panelEl, item) {
   const id = favouriteId(item);
-  if (!id) return;
-  panelEl.dataset.favId = id;
-  const btn = document.createElement("button");
-  btn.type = "button";
-  btn.className = "fav-btn-panel";
-  btn.dataset.favId = id;
-  btn.addEventListener("click", () => toggleFavourite(id));
-  syncFavButton(btn, id);
-  const closeBtn = panelEl.querySelector(".close-btn");
-  if (closeBtn) closeBtn.before(btn);
-  else panelEl.appendChild(btn);
-  panelEl.classList.toggle("favourited", isFavourite(id));
+  if (id) panelEl.dataset.favId = id;
+  const makeRow = () => {
+    const row = document.createElement("div");
+    row.className = "panel-btn-row";
+    if (id) {
+      const fav = document.createElement("button");
+      fav.type = "button";
+      fav.className = "fav-btn-row";
+      fav.dataset.favId = id;
+      fav.addEventListener("click", () => toggleFavourite(id));
+      syncFavButton(fav, id);
+      row.appendChild(fav);
+    }
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "panel-close-btn";
+    close.setAttribute("aria-label", "Close");
+    close.textContent = "✕ Close";
+    close.addEventListener("click", () => panelEl.remove());
+    row.appendChild(close);
+    return row;
+  };
+  panelEl.prepend(makeRow());
+  panelEl.appendChild(makeRow());
+  if (id) panelEl.classList.toggle("favourited", isFavourite(id));
 }
 updateSavedCount();
 window.addEventListener("storage", (e) => {

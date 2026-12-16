@@ -970,6 +970,50 @@ body {
   border-color: var(--rust);
   color: var(--cream);
 }
+/* Opened-book buttons (Dec 2026): a small bold Save and a small bold Close
+   in a row at the TOP and at the FOOT of the listing, kept apart so a fat
+   finger on mobile doesn't hit the wrong one. Replaces the old full-width
+   Save button and the big full-width Close button. */
+.panel-btn-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 4px 0 14px;
+}
+.catalogue-expanded-panel .panel-btn-row:last-child,
+.expanded-card .panel-btn-row:last-child {
+  margin: 16px 0 0;
+}
+.panel-btn-row .fav-btn-row,
+.panel-btn-row .panel-close-btn {
+  flex: 0 1 auto;
+  padding: 7px 14px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: var(--font-body);
+}
+.panel-btn-row .fav-btn-row {
+  border: 2px solid var(--gold);
+  background: #fffdf7;
+  color: var(--rust);
+}
+.panel-btn-row .fav-btn-row.favourited {
+  background: var(--rust);
+  border-color: var(--rust);
+  color: var(--cream);
+}
+.panel-btn-row .panel-close-btn {
+  border: 2px solid var(--rust);
+  background: #fffdf7;
+  color: var(--ink);
+}
+.panel-btn-row .panel-close-btn:hover {
+  background: var(--rust);
+  color: #fff;
+}
 .saved-empty {
   text-align: center;
   color: var(--ink-light);
