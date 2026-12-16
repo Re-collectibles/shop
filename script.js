@@ -194,7 +194,7 @@ function loadCatalogue(csvPath) {
       updateSearchCount(allData.length, false);
 
       top300 = [...allData].sort((a, b) => b.start_price - a.start_price).slice(0, 300);
-      featured = pickRandomUniqueFrom(top300, 4);
+      featured = pickRandomUniqueFrom(top300, 5);
 
       renderFeatured();
 
@@ -234,7 +234,7 @@ function loadCatalogue(csvPath) {
       setTimeout(buildSubjectPanel, 0);
 
       rotationInterval = setInterval(() => {
-        featured = pickRandomUniqueFrom(top300, 4);
+        featured = pickRandomUniqueFrom(top300, 5);
         renderFeatured(true);
       }, 30000);
 
@@ -429,8 +429,8 @@ searchInput.addEventListener("input", () => {
   function buildSubjectPanel() {
     // Browse by subject lives at the top, beside the featured books, so it
     // is visible when the shop opens (it used to sit in the catalogue, below
-    // the featured section). Featured is 4 books now, the subject panel
-    // takes the space the 5th featured book used.
+    // the featured section). Featured is 5 books now, the subject panel
+    // takes its own column beside the featured and catalogue column.
     // .featured-top and .featured-main are in index.html now (Dec 2026 layout:
     // featured + search + catalogue in the left column, subject panel beside them).
     const top = document.querySelector(".featured-top");
