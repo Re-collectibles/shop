@@ -82,7 +82,7 @@ function normSubjectText(s){ return (s || "").toLowerCase().normalize("NFD").rep
 /* Subject panel layout: right-hand column on wide screens, dropdown above the books on phones. */
 (function(){
   const st = document.createElement("style");
-  st.textContent = ".featured-top{display:flex;gap:24px;align-items:flex-start;}.featured-top #featured-list{flex:1 1 auto;min-width:0;}.subject-panel{flex:0 0 240px;width:240px;background:#fffdf7;border:1px solid #e3d9c2;border-radius:8px;padding:14px 16px;position:sticky;top:16px;}.subject-panel h3{margin:0 0 4px;font-size:17px;}.subject-panel .subject-toggle{display:none;}.subject-group{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8a7a5a;margin:14px 0 4px;}.subject-btn{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid #f0e8d5;padding:7px 2px;cursor:pointer;font-size:15px;color:var(--ink,#1a1208);}.subject-btn:hover{color:#a33;}.subject-btn[aria-pressed=\"true\"]{font-weight:700;border-left:3px solid #b5892e;padding-left:8px;}.subject-count{color:#8a7a5a;font-size:13px;white-space:nowrap;}@media (max-width:900px){.featured-top{flex-direction:column;}.subject-panel{width:100%;flex:none;position:static;order:-1;padding:10px 14px;}.subject-panel h3{display:none;}.subject-panel .subject-toggle{display:block;width:100%;text-align:left;background:none;border:none;font-size:16px;font-weight:700;cursor:pointer;padding:4px 0;color:var(--ink,#1a1208);}.subject-panel .subject-list{display:none;max-height:320px;overflow-y:auto;}.subject-panel.subject-open .subject-list{display:block;}}";
+  st.textContent = ".featured-top{display:flex;gap:24px;align-items:flex-start;}.featured-top .featured-main{flex:1 1 auto;min-width:0;}.subject-panel{flex:0 0 240px;width:240px;background:#fffdf7;border:1px solid #e3d9c2;border-radius:8px;padding:14px 16px;position:sticky;top:16px;}.subject-panel h3{margin:0 0 4px;font-size:17px;}.subject-panel .subject-toggle{display:none;}.subject-group{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8a7a5a;margin:14px 0 4px;}.subject-btn{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid #f0e8d5;padding:7px 2px;cursor:pointer;font-size:15px;color:var(--ink,#1a1208);}.subject-btn:hover{color:#a33;}.subject-btn[aria-pressed=\"true\"]{font-weight:700;border-left:3px solid #b5892e;padding-left:8px;}.subject-count{color:#8a7a5a;font-size:13px;white-space:nowrap;}@media (max-width:900px){.featured-top{flex-direction:column;}.subject-panel{width:100%;flex:none;position:static;order:-1;padding:10px 14px;}.subject-panel h3{display:none;}.subject-panel .subject-toggle{display:block;width:100%;text-align:left;background:none;border:none;font-size:16px;font-weight:700;cursor:pointer;padding:4px 0;color:var(--ink,#1a1208);}.subject-panel .subject-list{display:none;max-height:320px;overflow-y:auto;}.subject-panel.subject-open .subject-list{display:block;}}";
   document.head.appendChild(st);
 })();
 function contentsImg(item){ const ph = photoFor(item); if(!ph || !ph.contents) return ""; return `<img class="shop-contents" src="${ph.contents}" alt="Contents page" loading="lazy" style="width:100%;border-radius:6px;">`; }
@@ -431,13 +431,10 @@ searchInput.addEventListener("input", () => {
     // is visible when the shop opens (it used to sit in the catalogue, below
     // the featured section). Featured is 4 books now, the subject panel
     // takes the space the 5th featured book used.
-    const featuredList = document.getElementById("featured-list");
-    const featuredWrapper = document.getElementById("featured-wrapper");
-    if (!featuredList || !featuredWrapper || document.getElementById("subject-panel")) return;
-    const top = document.createElement("div");
-    top.className = "featured-top";
-    featuredWrapper.insertBefore(top, featuredList);
-    top.appendChild(featuredList);
+    // .featured-top and .featured-main are in index.html now (Dec 2026 layout:
+    // featured + search + catalogue in the left column, subject panel beside them).
+    const top = document.querySelector(".featured-top");
+    if (!top || document.getElementById("subject-panel")) return;
     const panel = document.createElement("aside");
     panel.className = "subject-panel";
     panel.id = "subject-panel";
@@ -463,7 +460,7 @@ searchInput.addEventListener("input", () => {
         panel.classList.remove("subject-open");
         toggle.setAttribute("aria-expanded", "false");
         applyCatalogueView();
-        document.querySelector(".catalogue-section").scrollIntoView({ behavior: "smooth" });
+        document.getElementById("catalogue-block").scrollIntoView({ behavior: "smooth" });
       });
       listEl.appendChild(b);
       buttons.push(b);
