@@ -5,7 +5,7 @@
 let allData = [];
 let PHOTOS = {};
 fetch("data/photos.json").then(r => r.ok ? r.json() : {}).then(j => { PHOTOS = j || {}; }).catch(() => {});
-function photoFor(item){ return PHOTOS[item.product_id_for_member] || PHOTOS[item.sku] || null; }
+function photoFor(item){ const ph = PHOTOS[item.product_id_for_member] || PHOTOS[item.sku] || null; if (!ph) return null; const entry = previewEntryFor(item); if (entry && entry.swapPhotos && ph.cover && ph.contents) return { cover: ph.contents, contents: ph.cover }; return ph; }
 function coverImg(item){ const ph = photoFor(item); if(!ph || !ph.cover) return ""; return `<img class="shop-cover" src="${ph.cover}" alt="Cover" loading="lazy" style="width:100%;border-radius:6px;margin-bottom:8px;">`; }
 /* Card thumbnails (Dec 2026): 400px versions via wsrv.nl so cards load fast and use little data on mobile and desktop. Opened items still show the full-size photo. If the thumbnail service ever fails, the image falls back to the original full-size URL. To go back, use coverImg() on the cards again. */
 function thumbUrl(url){ if(!url) return url; const m = url.match(/storage\.googleapis\.com\/prod-photo-store-bucket\/(\d+)/); if(!m) return url; return "https://wsrv.nl/?url=ssl:storage.googleapis.com/prod-photo-store-bucket/" + m[1] + "&w=400&q=80&output=jpg"; }
@@ -189,6 +189,14 @@ function loadCatalogue(csvPath) {
           if (!isNaN(s)) item.stock_amount = Math.round(s);
         }
       });
+
+      /* Test mode (Dec 2026): when Malcolm is testing his queued edits,
+         the catalogue itself is built from the edited copies, so a new
+         title is searchable and the edited price sets the book's place
+         in the price order — exactly as it will look once applied. The
+         original rows are untouched: preview only ever replaces the
+         in-memory copy used for this page load. */
+      if (isPreviewMode()) allData = allData.map(displayItem);
 
       computeAndShowTotalStock(allData);
       updateSearchCount(allData.length, false);
@@ -550,7 +558,7 @@ function createFeaturedCard(item, index) {
     ${coverThumbImg(item)}
     <div class="truncated">${escapeHtml(truncated)}</div>
     <div class="show-more" role="button" tabindex="0">Read more</div>
-    <div class="price">${formatPrice(item.start_price)}</div>
+    <div class="${priceClassFor(item, "price")}">${formatPrice(item.start_price)}</div>
   `;
 
   attachCardFavButton(div, item);
@@ -614,16 +622,19 @@ function renderExpandedList() {
     }
 
     div.innerHTML = `
+      <button class="close-btn close-btn-top" aria-label="Close">✕</button>
       <h2>${escapeHtml(title)}</h2>
-      <div class="price panel-price">${price}</div>
+      <div class="${priceClassFor(item, "price panel-price")}">${price}</div>
       <div class="expanded-photos">${coverImg(item)}<div class="expanded-contents">${contentsImg(item)}</div></div>
       <p>${escapeHtml(body)}</p>
       
       <div class="stock-right">Stock: ${escapeHtml(stock)}</div>
+      <div class="owner-edit-slot"></div>
       <button class="close-btn close-btn-bottom" style="display:block;width:100%;padding:14px;font-size:18px;margin-top:16px;">✕ Close</button>
     `;
 
     attachPanelFavButton(div, item);
+    attachOwnerEdit(div, item);
       container.appendChild(div);
 
     div.querySelectorAll('.close-btn').forEach(btn => btn.addEventListener('click', () => {
@@ -697,7 +708,7 @@ function renderAllProducts(products) {
         ${coverThumbImg(p)}
         <div class="truncated">${escapeHtml(truncateText(body, 220))}</div>
         <div class="show-more" role="button" tabindex="0">Read more</div>
-        <div class="price">${price}</div>
+        <div class="${priceClassFor(p, "price")}">${price}</div>
         <div class="stock-right">Stock: ${escapeHtml(stock)}</div>
       `;
 
@@ -714,16 +725,19 @@ function renderAllProducts(products) {
         const panel = document.createElement('div');
         panel.className = 'catalogue-expanded-panel';
         panel.innerHTML = `
+          <button class="close-btn close-btn-top" aria-label="Close">✕</button>
           <h2>${escapeHtml(title)}</h2>
-          <div class="price panel-price">${price}</div>
+          <div class="${priceClassFor(p, "price panel-price")}">${price}</div>
           <div class="expanded-photos">${coverImg(p)}<div class="expanded-contents">${contentsImg(p)}</div></div>
           <p>${escapeHtml(body)}</p>
           
           <div class="stock-right">Stock: ${escapeHtml(stock)}</div>
+          <div class="owner-edit-slot"></div>
           <button class="close-btn close-btn-bottom" style="display:block;width:100%;padding:14px;font-size:18px;margin-top:16px;">✕ Close</button>
         `;
 
         attachPanelFavButton(panel, p);
+        attachOwnerEdit(panel, p);
         panel.querySelectorAll('.close-btn').forEach(btn => btn.addEventListener('click', () => panel.remove()));
         div.after(panel);
         panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -867,3 +881,342 @@ window.addEventListener("storage", (e) => {
     refreshAllFavUI();
   }
 });
+
+/* ---- Shop owner editing (Dec 2026) ----
+   How it works, and its limits (Malcolm asked for this 17 Dec 2026):
+   - "Shop owner" in the footer turns owner mode on for this browser only
+     (localStorage, same as Saved books — phone and desktop keep separate
+     lists). There is no password: a static GitHub Pages site has no server
+     to check one against, and any check written into the page could be
+     read by anyone. The safety is that an edit NEVER goes live by itself.
+   - With owner mode on, an opened book shows "Edit this book" (title,
+     price, description) and "Open in My Products". Saving stores the edit
+     in "My edit list" in this browser only. Nothing on the live shop
+     changes until the list is sent to Muse (copy it from the list and
+     paste it into chat) and applied via GitHub.
+   - Photos can only be uploaded and fully reordered in My Products — the
+     shop only knows the cover and contents photos, so in the shop the only
+     photo change is swapping those two. The My Products button opens the
+     business account's product list in a new window and copies the book's
+     PR code, to paste into the My Products search box. (The
+     trademe.co.nz/a/my-products address is a dead end — past browser work
+     found it returns "page not found" and reached My Products through
+     sell.trademe.co.nz instead.)
+   - Pushing a price back to Trade Me is a separate, per-edit choice: tick
+     "Also push this price back to Trade Me" on an edit and it is flagged
+     in the list, but it is only done when Malcolm says so in chat. */
+const OWNER_KEY = "re-collectibles-owner";
+const EDIT_QUEUE_KEY = "re-collectibles-edit-queue";
+const MY_PRODUCTS_URL = "https://sell.trademe.co.nz/re-collectibles/Product/List/TradeMe";
+
+function isOwnerMode() {
+  try { return localStorage.getItem(OWNER_KEY) === "1"; } catch (e) { return false; }
+}
+function setOwnerMode(on) {
+  try {
+    if (on) localStorage.setItem(OWNER_KEY, "1");
+    else localStorage.removeItem(OWNER_KEY);
+  } catch (e) {}
+  updateOwnerUI();
+}
+function loadEditQueue() {
+  try {
+    const raw = localStorage.getItem(EDIT_QUEUE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) { return []; }
+}
+function saveEditQueue(q) {
+  try { localStorage.setItem(EDIT_QUEUE_KEY, JSON.stringify(q)); } catch (e) {}
+  updateEditQueueCount();
+}
+function updateEditQueueCount() {
+  const el = document.getElementById("edit-queue-count");
+  if (el) el.textContent = String(loadEditQueue().length);
+}
+/* ---- Test my edits on the shop (Dec 2026) ----
+   Malcolm asked for a test button on his edit list so he can check the
+   shop live before anything is applied. Turning test mode on shows the
+   queued edits in the shop itself — new title, price and description on
+   the cards, and the photos swapped where that was ticked — but only in
+   this browser, and only until he stops testing. Nothing is uploaded and
+   nothing changes for anyone else. Turning it off (or clearing the list)
+   puts the shop back exactly as it was. */
+const PREVIEW_KEY = "re-collectibles-edit-preview";
+function isPreviewMode() {
+  try { return localStorage.getItem(PREVIEW_KEY) === "1"; } catch (e) { return false; }
+}
+function previewEntryFor(item) {
+  if (!isPreviewMode() || !item) return null;
+  const pr = favouriteId(item);
+  if (!pr) return null;
+  return loadEditQueue().find((e) => e.pr === pr) || null;
+}
+/* The copy of a book as it would look with its queued edit applied.
+   Returns the item unchanged when there is no edit for it. */
+function displayItem(item) {
+  const entry = previewEntryFor(item);
+  if (!entry) return item;
+  return Object.assign({}, item, { title: entry.title, start_price: entry.price, body: entry.body });
+}
+/* Class for a price element: adds price-edited when this book has a queued
+   edit that changes its price, so a changed price shows in a different
+   colour while testing (and only then — outside test mode the price is
+   the live one, so there is nothing to mark). `base` is the normal class
+   list, e.g. "price" or "price panel-price". */
+function priceClassFor(item, base) {
+  const entry = previewEntryFor(item);
+  if (entry && Number(entry.price) !== Number(entry.oldPrice)) return base + " price-edited";
+  return base;
+}
+function setPreviewMode(on) {
+  try {
+    if (on) localStorage.setItem(PREVIEW_KEY, "1");
+    else localStorage.removeItem(PREVIEW_KEY);
+  } catch (e) {}
+  updateOwnerUI();
+  /* Reload so the whole shop — catalogue, featured row, search — is
+     rebuilt from the edited copies (or back from the originals). The
+     flag lives in localStorage, so it survives the reload. */
+  try { if (window.location && window.location.reload) window.location.reload(); } catch (e) {}
+}
+/* Validate and queue one edit. One entry per book — saving again for the
+   same PR replaces the earlier edit. Returns { ok: true, entry } or
+   { ok: false, error }. Kept separate from the form so it can be tested. */
+function saveEditProposal(item, fields) {
+  const pr = favouriteId(item);
+  if (!pr) return { ok: false, error: "Could not tell which book this is." };
+  const title = String(fields.title || "").trim();
+  if (!title) return { ok: false, error: "The title cannot be empty." };
+  if (title.length > 200) return { ok: false, error: "The title is too long (200 characters max)." };
+  const price = parseFloat(String(fields.price || "").trim());
+  if (!isFinite(price) || price <= 0 || price > 100000) return { ok: false, error: "Enter a price above $0 (numbers only, e.g. 28.50)." };
+  const body = String(fields.body || "").trim();
+  if (!body) return { ok: false, error: "The description cannot be empty." };
+  const q = loadEditQueue();
+  const existing = q.find((e) => e.pr === pr);
+  /* Keep the original title/price/description from the first save, so
+     re-editing a book while its test view is on (when the form is filled
+     with the edited values) never loses what it started from. */
+  const entry = {
+    pr: pr,
+    title: title,
+    oldTitle: existing ? existing.oldTitle : (item.title || ""),
+    price: Math.round(price * 100) / 100,
+    oldPrice: existing ? existing.oldPrice : (Number(item.start_price) || 0),
+    body: body,
+    oldBody: existing ? existing.oldBody : (item.body || ""),
+    swapPhotos: !!fields.swapPhotos,
+    pushToTradeMe: !!fields.pushToTradeMe,
+    at: new Date().toISOString()
+  };
+  const at = q.findIndex((e) => e.pr === pr);
+  if (at === -1) q.push(entry);
+  else q[at] = entry;
+  saveEditQueue(q);
+  return { ok: true, entry: entry };
+}
+function removeEditQueueEntry(pr) {
+  saveEditQueue(loadEditQueue().filter((e) => e.pr !== pr));
+}
+function editQueueText() {
+  const q = loadEditQueue();
+  if (!q.length) return "No shop edits queued.";
+  return q.map((e) => {
+    const lines = [e.pr + " — " + e.title];
+    if (e.title !== e.oldTitle) lines.push("  Title: " + e.oldTitle + " → " + e.title);
+    if (e.price !== e.oldPrice) lines.push("  Price: $" + Number(e.oldPrice).toFixed(2) + " → $" + Number(e.price).toFixed(2));
+    if (e.body !== e.oldBody) lines.push("  Description: changed (new text below)");
+    if (e.body !== e.oldBody) lines.push("  New description: " + e.body);
+    if (e.swapPhotos) lines.push("  Photos: swap cover and contents");
+    lines.push("  Push back to Trade Me: " + (e.pushToTradeMe ? "yes" : "no"));
+    return lines.join("\n");
+  }).join("\n\n");
+}
+function copyText(t) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(t).catch(() => fallbackCopy(t));
+  }
+  fallbackCopy(t);
+  return Promise.resolve();
+}
+function fallbackCopy(t) {
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = t;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+  } catch (e) {}
+}
+function openMyProducts(pr, statusEl) {
+  copyText(pr || "");
+  window.open(MY_PRODUCTS_URL, "_blank", "noopener");
+  if (statusEl) statusEl.textContent = "My Products opened in a new window — " + (pr || "") + " copied, paste it into the My Products search box to find this book.";
+}
+function attachOwnerEdit(panelEl, item) {
+  if (!isOwnerMode()) return;
+  const slot = panelEl.querySelector(".owner-edit-slot");
+  if (!slot) return;
+  const pr = favouriteId(item);
+  const editBtn = document.createElement("button");
+  editBtn.type = "button";
+  editBtn.className = "owner-edit-btn";
+  editBtn.textContent = "✏️ Edit this book";
+  editBtn.addEventListener("click", () => showEditForm(slot, item, pr));
+  slot.appendChild(editBtn);
+  const mpBtn = document.createElement("button");
+  mpBtn.type = "button";
+  mpBtn.className = "owner-myproducts-btn";
+  mpBtn.textContent = "Open in My Products ↗";
+  mpBtn.addEventListener("click", () => openMyProducts(pr, slot.querySelector(".owner-hint")));
+  slot.appendChild(mpBtn);
+  const hint = document.createElement("div");
+  hint.className = "owner-hint";
+  hint.textContent = "Edits save to your edit list — they are not live until applied. Photos are uploaded and swapped in My Products.";
+  slot.appendChild(hint);
+}
+function showEditForm(slot, item, pr) {
+  const ph = photoFor(item);
+  const canSwap = !!(ph && ph.cover && ph.contents);
+  slot.innerHTML = `
+    <div class="owner-edit-form">
+      <label>Title<input type="text" class="owner-field-title" value="${escapeHtml(item.title || "")}"></label>
+      <label>Price ($) <input type="number" class="owner-field-price" min="0.01" step="0.01" value="${escapeHtml(Number(item.start_price || 0).toFixed(2))}"></label>
+      <label>Description<textarea class="owner-field-body" rows="8">${escapeHtml(item.body || "")}</textarea></label>
+      ${canSwap ? `<label class="owner-check"><input type="checkbox" class="owner-field-swap"> Swap the two photos (contents page becomes the cover)</label>` : ``}
+      <label class="owner-check"><input type="checkbox" class="owner-field-push"> Also push this price back to Trade Me (My Products) — a separate step, only done when you ask</label>
+      <div class="owner-form-error" role="alert"></div>
+      <button type="button" class="owner-save-btn">Save to my edit list</button>
+      <button type="button" class="owner-cancel-btn">Cancel</button>
+    </div>`;
+  const errEl = slot.querySelector(".owner-form-error");
+  slot.querySelector(".owner-cancel-btn").addEventListener("click", () => {
+    slot.innerHTML = "";
+    attachOwnerEdit(slot.closest(".product, .catalogue-expanded-panel, .expanded-card") || slot.parentElement, item);
+  });
+  slot.querySelector(".owner-save-btn").addEventListener("click", () => {
+    const result = saveEditProposal(item, {
+      title: slot.querySelector(".owner-field-title").value,
+      price: slot.querySelector(".owner-field-price").value,
+      body: slot.querySelector(".owner-field-body").value,
+      swapPhotos: canSwap && slot.querySelector(".owner-field-swap").checked,
+      pushToTradeMe: slot.querySelector(".owner-field-push").checked
+    });
+    if (!result.ok) {
+      errEl.textContent = result.error;
+      return;
+    }
+    slot.innerHTML = `
+      <div class="owner-saved-note">Saved to your edit list — not live yet. It will be applied when you send the list to Muse.</div>
+      <button type="button" class="owner-view-queue-btn">View my edit list</button>
+      <button type="button" class="owner-copy-queue-btn">Copy list for Muse</button>`;
+    slot.querySelector(".owner-view-queue-btn").addEventListener("click", openEditQueuePanel);
+    slot.querySelector(".owner-copy-queue-btn").addEventListener("click", (e) => {
+      copyText(editQueueText());
+      e.target.textContent = "Copied — paste it into chat with Muse";
+    });
+  });
+}
+function closeEditQueuePanel() {
+  const existing = document.getElementById("edit-queue-panel");
+  if (existing) existing.remove();
+}
+function openEditQueuePanel() {
+  closeEditQueuePanel();
+  const q = loadEditQueue();
+  const wrap = document.createElement("div");
+  wrap.id = "edit-queue-panel";
+  wrap.className = "edit-queue-panel";
+  let html = `<h2>My edit list (${q.length})</h2>
+    <p class="edit-queue-note">Saved in this browser only. Nothing here is live yet — copy the list and send it to Muse, and the shop is updated from it. Prices are only pushed back to Trade Me for the ones marked yes, and only when you say so.</p>`;
+  if (!q.length) {
+    html += `<p>No edits queued yet. Turn on “Shop owner” in the footer, open a book and tap “Edit this book”.</p>`;
+  }
+  q.forEach((e) => {
+    const changes = [];
+    if (e.title !== e.oldTitle) changes.push("Title: “" + escapeHtml(e.oldTitle) + "” → “" + escapeHtml(e.title) + "”");
+    if (e.price !== e.oldPrice) changes.push("Price: $" + Number(e.oldPrice).toFixed(2) + " → <span class=\"price-edited\">$" + Number(e.price).toFixed(2) + "</span>");
+    if (e.body !== e.oldBody) changes.push("Description: changed");
+    if (e.swapPhotos) changes.push("Photos: swap cover and contents");
+    changes.push("Push back to Trade Me: " + (e.pushToTradeMe ? "yes" : "no"));
+    html += `<div class="edit-queue-item"><strong>${escapeHtml(e.pr)}</strong> — ${escapeHtml(e.title)}<br><span>${changes.join("<br>")}</span><br><button type="button" class="edit-queue-remove" data-pr="${escapeHtml(e.pr)}">Remove</button></div>`;
+  });
+  html += `<button type="button" class="owner-test-btn">${isPreviewMode() ? "Stop testing — back to the live shop" : "Test my edits on the shop"}</button>
+    <button type="button" class="owner-copy-queue-btn">Copy list for Muse</button>
+    <button type="button" class="edit-queue-clear">Clear list</button>
+    <button type="button" class="edit-queue-close">Close</button>`;
+  wrap.innerHTML = html;
+  document.body.appendChild(wrap);
+  wrap.querySelector(".owner-test-btn").addEventListener("click", (e) => {
+    if (!loadEditQueue().length) {
+      e.target.textContent = "Nothing to test yet — save an edit first";
+      return;
+    }
+    setPreviewMode(!isPreviewMode());
+  });
+  wrap.querySelectorAll(".edit-queue-remove").forEach((btn) => btn.addEventListener("click", () => {
+    removeEditQueueEntry(btn.dataset.pr);
+    openEditQueuePanel();
+  }));
+  wrap.querySelector(".owner-copy-queue-btn").addEventListener("click", (e) => {
+    copyText(editQueueText());
+    e.target.textContent = "Copied — paste it into chat with Muse";
+  });
+  wrap.querySelector(".edit-queue-clear").addEventListener("click", () => {
+    saveEditQueue([]);
+    /* Nothing left to test, so test mode goes off too — otherwise the
+       banner would claim edits are showing when the list is empty. */
+    if (isPreviewMode()) setPreviewMode(false);
+    else openEditQueuePanel();
+  });
+  wrap.querySelector(".edit-queue-close").addEventListener("click", closeEditQueuePanel);
+}
+let ownerBannerEl = null;
+let previewBannerEl = null;
+function updateOwnerUI() {
+  const toggle = document.getElementById("owner-toggle");
+  if (toggle) toggle.textContent = isOwnerMode() ? "Shop owner: on" : "Shop owner";
+  if (ownerBannerEl) ownerBannerEl.hidden = !isOwnerMode();
+  if (previewBannerEl) previewBannerEl.hidden = !isPreviewMode();
+  updateEditQueueCount();
+}
+/* Owner-mode wiring — runs on the shop home page only; every lookup is
+   guarded because this file is also loaded on pages without a footer. */
+(function initOwnerEditing() {
+  const header = document.querySelector(".top-header");
+  if (header && header.after) {
+    ownerBannerEl = document.createElement("div");
+    ownerBannerEl.id = "owner-banner";
+    ownerBannerEl.className = "owner-banner";
+    ownerBannerEl.hidden = true;
+    ownerBannerEl.innerHTML = `Owner mode is on — edits save to your edit list in this browser only, and nothing goes live until they are applied. Open a book to see the Edit button. <button type="button" id="owner-banner-off">Turn off</button>`;
+    header.after(ownerBannerEl);
+    const offBtn = ownerBannerEl.querySelector("#owner-banner-off");
+    if (offBtn) offBtn.addEventListener("click", () => setOwnerMode(false));
+  }
+  if (header && header.after) {
+    previewBannerEl = document.createElement("div");
+    previewBannerEl.id = "preview-banner";
+    previewBannerEl.className = "preview-banner";
+    previewBannerEl.hidden = true;
+    previewBannerEl.innerHTML = `Testing your edits — what you see is only on your screen, not live yet. <button type="button" id="preview-banner-off">Stop testing — back to the live shop</button>`;
+    header.after(previewBannerEl);
+    const stopBtn = previewBannerEl.querySelector("#preview-banner-off");
+    if (stopBtn) stopBtn.addEventListener("click", () => setPreviewMode(false));
+  }
+  const toggle = document.getElementById("owner-toggle");
+  if (toggle) toggle.addEventListener("click", (e) => {
+    e.preventDefault();
+    setOwnerMode(!isOwnerMode());
+  });
+  const queueLink = document.getElementById("edit-queue-link");
+  if (queueLink) queueLink.addEventListener("click", (e) => {
+    e.preventDefault();
+    openEditQueuePanel();
+  });
+  updateOwnerUI();
+})();
