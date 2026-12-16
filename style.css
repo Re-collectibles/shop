@@ -332,12 +332,12 @@ a:hover {
 
 /* ---- Featured Grid ---- */
 
-/* Wide desktop: 5 catalogue cards per row, in the original container
-   width, so the cards are narrower. Featured is unchanged (5 cards). */
+/* Wide desktop: 6 catalogue cards per row, so the books are a bit bigger
+   and there is one more on every row (Dec 2026). */
 @media (min-width: 1101px) {
   .catalogue-section #product-list,
   .catalogue-block #product-list {
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(6, 1fr);
   }
 }
 .featured-section {
