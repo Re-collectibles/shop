@@ -82,7 +82,7 @@ function normSubjectText(s){ return (s || "").toLowerCase().normalize("NFD").rep
 /* Subject panel layout: right-hand column on wide screens, dropdown above the books on phones. */
 (function(){
   const st = document.createElement("style");
-  st.textContent = ".featured-top{display:flex;gap:24px;align-items:flex-start;}.featured-top .featured-main{flex:1 1 auto;min-width:0;}.subject-panel{flex:0 0 240px;width:240px;background:#fffdf7;border:1px solid #e3d9c2;border-radius:8px;padding:14px 16px;position:sticky;top:16px;}.subject-panel h3{margin:0 0 4px;font-size:17px;}.subject-panel .subject-toggle{display:none;}.subject-group{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8a7a5a;margin:14px 0 4px;}.subject-btn{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid #f0e8d5;padding:7px 2px;cursor:pointer;font-size:15px;color:var(--ink,#1a1208);}.subject-btn:hover{color:#a33;}.subject-btn[aria-pressed=\"true\"]{font-weight:700;border-left:3px solid #b5892e;padding-left:8px;}.subject-count{color:#8a7a5a;font-size:13px;white-space:nowrap;}@media (max-width:900px){.featured-top{flex-direction:column;}.subject-panel{width:100%;flex:none;position:static;order:-1;padding:10px 14px;}.subject-panel h3{display:none;}.subject-panel .subject-toggle{display:block;width:100%;text-align:left;background:none;border:none;font-size:16px;font-weight:700;cursor:pointer;padding:4px 0;color:var(--ink,#1a1208);}.subject-panel .subject-list{display:none;max-height:320px;overflow-y:auto;}.subject-panel.subject-open .subject-list{display:block;}}";
+  st.textContent = ".featured-top{display:block;}.featured-top .featured-main{width:100%;min-width:0;}.subject-panel{background:var(--ink,#1a1208);color:var(--cream,#f5edd8);padding:12px 40px 14px;}.subject-panel h3{display:inline;font-size:15px;margin:0 14px 0 0;color:var(--cream,#f5edd8);}.subject-panel .subject-toggle{display:none;}.subject-panel .subject-list{display:inline;}.subject-group{display:inline;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#c9a86a;margin:0 6px 0 14px;}.subject-btn{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:3px 10px;margin:2px 3px;cursor:pointer;font-size:13.5px;color:var(--cream,#f5edd8);white-space:nowrap;}.subject-btn:hover{background:rgba(255,255,255,.16);color:#fff;}.subject-btn[aria-pressed=\"true\"]{font-weight:700;background:#b5892e;border-color:#b5892e;color:#1a1208;}.subject-count{color:#c9a86a;font-size:12px;white-space:nowrap;}.subject-btn[aria-pressed=\"true\"] .subject-count{color:#1a1208;}@media (max-width:900px){.subject-panel{padding:10px 14px;}.subject-panel h3{display:none;}.subject-panel .subject-toggle{display:block;width:100%;text-align:left;background:none;border:none;font-size:16px;font-weight:700;cursor:pointer;padding:4px 0;color:var(--cream,#f5edd8);}.subject-panel .subject-list{display:none;}.subject-panel.subject-open .subject-list{display:block;margin-top:8px;}.subject-panel.subject-open .subject-group{display:block;margin:10px 0 2px;}}";
   document.head.appendChild(st);
 })();
 function contentsImg(item){ const ph = photoFor(item); if(!ph || !ph.contents) return ""; return `<img class="shop-contents" src="${ph.contents}" alt="Contents page" loading="lazy" style="width:100%;border-radius:6px;">`; }
@@ -194,7 +194,7 @@ function loadCatalogue(csvPath) {
       updateSearchCount(allData.length, false);
 
       top300 = [...allData].sort((a, b) => b.start_price - a.start_price).slice(0, 300);
-      featured = pickRandomUniqueFrom(top300, 5);
+      featured = pickRandomUniqueFrom(top300, 6);
 
       renderFeatured();
 
@@ -234,7 +234,7 @@ function loadCatalogue(csvPath) {
       setTimeout(buildSubjectPanel, 0);
 
       rotationInterval = setInterval(() => {
-        featured = pickRandomUniqueFrom(top300, 5);
+        featured = pickRandomUniqueFrom(top300, 6);
         renderFeatured(true);
       }, 30000);
 
@@ -427,19 +427,17 @@ searchInput.addEventListener("input", () => {
     return subject.words.some(w => wholeWordIn(opening, normSubjectText(w)));
   }
   function buildSubjectPanel() {
-    // Browse by subject lives at the top, beside the featured books, so it
-    // is visible when the shop opens (it used to sit in the catalogue, below
-    // the featured section). Featured is 5 books now, the subject panel
-    // takes its own column beside the featured and catalogue column.
-    // .featured-top and .featured-main are in index.html now (Dec 2026 layout:
-    // featured + search + catalogue in the left column, subject panel beside them).
-    const top = document.querySelector(".featured-top");
-    if (!top || document.getElementById("subject-panel")) return;
+    // Browse by subject lives up in the black header area, as a full-width
+    // strip directly under the header, so the featured row below can run
+    // 6 books wide at the same size (Dec 2026). It used to sit in a right
+    // column beside the featured books, which left room for only 5.
+    const slot = document.getElementById("subject-panel-slot");
+    if (!slot || document.getElementById("subject-panel")) return;
     const panel = document.createElement("aside");
     panel.className = "subject-panel";
     panel.id = "subject-panel";
     panel.innerHTML = `<h3>Browse by subject</h3><button type="button" class="subject-toggle" aria-expanded="false">Browse by subject &#9662;</button><div class="subject-list"></div>`;
-    top.appendChild(panel);
+    slot.appendChild(panel);
     const listEl = panel.querySelector(".subject-list");
     const toggle = panel.querySelector(".subject-toggle");
     toggle.addEventListener("click", () => {
