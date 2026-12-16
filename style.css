@@ -825,12 +825,25 @@ body {
   background: var(--rust-light);
   color: #fff;
 }
+/* Opened-book photos (Dec 2026): never wider than the panel, and capped so
+   a single photo does not blow up to full panel width — a one-photo book
+   showed its cover huge and cropped on phones, and very large on desktop.
+   Cover 380px / contents 400px, the same caps as the catalogue. */
+.expanded-photos img {
+  display: block;
+  margin: 0 auto 12px;
+  max-width: 100%;
+  height: auto;
+}
+.expanded-photos img.shop-cover { max-width: 380px; }
+.expanded-photos img.shop-contents { max-width: 400px; }
 @media (min-width: 861px) {
   .expanded-photos {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 20px;
     align-items: start;
+    justify-items: center;
     margin-bottom: 12px;
   }
   .expanded-photos img.shop-cover,
