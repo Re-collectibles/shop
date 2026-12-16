@@ -650,10 +650,11 @@ function renderAllProducts(products) {
     return;
   }
 
-  const CHUNK = 100;
+  // Phones get 50 cards at a time, desktop 100.
+  const CHUNK = window.matchMedia("(max-width: 600px)").matches ? 50 : 100;
   let offset = 0;
 
-  // Only the first 100 cards go on the page; more load as you scroll (or tap Show more),
+  // Only the first chunk of cards goes on the page; more load as you scroll (or tap Show more),
   // so the page opens fast instead of building all 2,600+ cards and photos at once.
   if (catalogueObserver) { catalogueObserver.disconnect(); catalogueObserver = null; }
   const myToken = ++catalogueRenderToken;
