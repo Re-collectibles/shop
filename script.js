@@ -49,7 +49,7 @@ const SUBJECTS = [
   { id: "taupo", label: "Taupo", words: ["taupo","turangi"], bodyWords: ["taupo"] },
   { id: "king-country", label: "King Country", words: ["king country","te kuiti","taumarunui"], bodyWords: ["king country"] },
   { id: "taranaki", label: "Taranaki", words: ["taranaki","new plymouth","hawera","stratford","eltham","inglewood","waitara","nukumaru"], bodyWords: ["taranaki"] },
-  { id: "whanganui", label: "Whanganui", words: ["whanganui","wanganui"], bodyWords: ["whanganui","wanganui"], excludeBody: ["whanganui-a-hei"] },
+  { id: "whanganui", label: "Whanganui", words: ["whanganui","wanganui","nukumaru"], bodyWords: ["whanganui","wanganui"], excludeBody: ["whanganui-a-hei"] },
   { id: "manawatu", label: "Manawatu", words: ["manawatu","palmerston north","feilding","levin","foxton","dannevirke","taihape","rangitikei","ngaio station","tiraumea","colyton","mangatainoka","makuri","aokautere","waiouru","waikanae","pahiatua","tararua"], bodyWords: ["manawatu"], exclude: ["two years interlude","the stratford inheritance","dart valley"] },
   { id: "hawkes-bay", label: "Hawke's Bay", words: ["hawke","napier","hastings","wairoa","waipukurau","havelock north"], bodyWords: ["hawke"], exclude: ["te wairoa"] },
   { id: "wairarapa", label: "Wairarapa", words: ["wairarapa","masterton","carterton","greytown","featherston","martinborough"], bodyWords: ["wairarapa"] },
