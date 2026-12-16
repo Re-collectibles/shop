@@ -1577,7 +1577,10 @@
   "PR1682": {
     "cover": "https://storage.googleapis.com/prod-photo-store-bucket/3832612782474869554"
   },
-  "PR1683": {},
+  "PR1683": {
+    "cover": "https://storage.googleapis.com/prod-photo-store-bucket/3832612786347437158",
+    "contents": null
+  },
   "PR1686": {
     "cover": "https://storage.googleapis.com/prod-photo-store-bucket/3832612803739215637"
   },
@@ -7527,7 +7530,7 @@
   },
   "PR2740": {
     "contents": "https://storage.googleapis.com/prod-photo-store-bucket/3832441698339009412",
-    "cover": null
+    "cover": "https://storage.googleapis.com/prod-photo-store-bucket/3832441699361308813"
   },
   "PR2741": {
     "contents": "https://storage.googleapis.com/prod-photo-store-bucket/3879172093589385700",
