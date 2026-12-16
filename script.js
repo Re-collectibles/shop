@@ -439,9 +439,9 @@ searchInput.addEventListener("input", () => {
     featuredWrapper.insertBefore(top, featuredList);
     top.appendChild(featuredList);
     const panel = document.createElement("aside");
-    panel.className = "subject-panel subject-open";
+    panel.className = "subject-panel";
     panel.id = "subject-panel";
-    panel.innerHTML = `<h3>Browse by subject</h3><button type="button" class="subject-toggle" aria-expanded="true">Browse by subject &#9662;</button><div class="subject-list"></div>`;
+    panel.innerHTML = `<h3>Browse by subject</h3><button type="button" class="subject-toggle" aria-expanded="false">Browse by subject &#9662;</button><div class="subject-list"></div>`;
     top.appendChild(panel);
     const listEl = panel.querySelector(".subject-list");
     const toggle = panel.querySelector(".subject-toggle");
