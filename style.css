@@ -482,6 +482,11 @@ a:hover {
   font-weight: 700;
   color: var(--rust);
 }
+/* A price Malcolm has edited (shown while testing his edits): a different
+   colour so a changed price stands out from the live one. */
+.price-edited {
+  color: #0f6b4f;
+}
 
 .stock-right {
   position: absolute;
@@ -615,6 +620,21 @@ a:hover {
   background: var(--rust);
   color: white;
   border-color: var(--rust);
+}
+/* Top-right close on an opened book (Dec 2026): a round ✕ in the corner
+   so an opened book can be closed without scrolling to the bottom button. */
+.close-btn.close-btn-top {
+  top: 10px;
+  right: 10px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 18px;
+  line-height: 1;
+  background: white;
+  box-shadow: var(--shadow-card);
+  z-index: 2;
 }
 
 /* ---- Responsive ---- */
@@ -990,6 +1010,38 @@ body {
   text-align: center;
   font-size: 14px;
   padding: 8px 14px;
+}
+.preview-banner {
+  background: var(--gold);
+  color: #fff;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 8px 14px;
+}
+.preview-banner button {
+  margin-left: 10px;
+  padding: 2px 10px;
+  border-radius: 20px;
+  border: 1px solid #fff;
+  background: none;
+  color: #fff;
+  font-family: var(--font-body);
+  font-size: 13px;
+  cursor: pointer;
+}
+.owner-test-btn {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin-top: 8px;
+  border-radius: var(--radius);
+  border: 1px solid var(--gold);
+  background: var(--gold);
+  color: #fff;
+  font-family: var(--font-body);
+  font-size: 16px;
+  cursor: pointer;
 }
 .owner-banner button {
   margin-left: 10px;
