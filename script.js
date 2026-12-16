@@ -38,45 +38,45 @@ function coverThumbImg(item){ const ph = photoFor(item); if(!ph || !ph.cover) re
    is the jet boat, not the city of Hamilton). */
 const SUBJECTS = [
   { group: "Islands" },
-  { id: "north-island", label: "North Island", words: ["northland","whangarei","bay of islands","kerikeri","kaikohe","kaitaia","russell","hokianga","cape reinga","auckland","waikato","hamilton","cambridge","te awamutu","matamata","huntly","morrinsville","raglan","coromandel","thames","whitianga","whangamata","bay of plenty","tauranga","rotorua","whakatane","opotiki","taupo","turangi","king country","te kuiti","taumarunui","taranaki","new plymouth","hawera","stratford","eltham","inglewood","waitara","whanganui","wanganui","manawatu","palmerston north","feilding","levin","foxton","dannevirke","taihape","hawke","napier","hastings","wairoa","waipukurau","havelock north","wairarapa","masterton","carterton","greytown","featherston","martinborough","wellington","porirua","hutt","kapiti","paraparumu","otaki"], bodyWords: ["north island","northland","auckland","waikato","coromandel","bay of plenty","taupo","king country","taranaki","whanganui","wanganui","manawatu","hawke","wairarapa","wellington"] },
-  { id: "south-island", label: "South Island", words: ["nelson","motueka","takaka","tasman","marlborough","blenheim","picton","kaikoura","canterbury","christchurch","timaru","ashburton","rangiora","akaroa","west coast","greymouth","westport","hokitika","reefton","otago","dunedin","queenstown","wanaka","alexandra","cromwell","oamaru","balclutha","southland","invercargill","gore","te anau","fiordland","milford"], bodyWords: ["south island","nelson","marlborough","canterbury","west coast","otago","southland"] },
+  { id: "north-island", label: "North Island", words: ["northland","whangarei","bay of islands","kerikeri","kaikohe","kaitaia","russell","hokianga","cape reinga","auckland","waikato","hamilton","cambridge","te awamutu","matamata","huntly","morrinsville","raglan","coromandel","thames","whitianga","whangamata","bay of plenty","tauranga","rotorua","whakatane","opotiki","taupo","turangi","king country","te kuiti","taumarunui","taranaki","new plymouth","hawera","stratford","eltham","inglewood","waitara","whanganui","wanganui","manawatu","palmerston north","feilding","levin","foxton","dannevirke","taihape","hawke","napier","hastings","wairoa","waipukurau","havelock north","wairarapa","masterton","carterton","greytown","featherston","martinborough","wellington","porirua","hutt","kapiti","paraparumu","otaki"], bodyWords: ["north island","northland","auckland","waikato","coromandel","bay of plenty","taupo","king country","taranaki","whanganui","wanganui","manawatu","hawke","wairarapa","wellington"], exclude: ["virgil"] },
+  { id: "south-island", label: "South Island", words: ["nelson","motueka","takaka","tasman","marlborough","blenheim","picton","kaikoura","canterbury","christchurch","timaru","ashburton","rangiora","akaroa","west coast","greymouth","westport","hokitika","reefton","otago","dunedin","queenstown","wanaka","alexandra","cromwell","oamaru","balclutha","southland","invercargill","gore","te anau","fiordland","milford"], bodyWords: ["south island","nelson","marlborough","canterbury","otago","southland"], exclude: ["printed christchurch","tasman relations"] },
   { group: "North Island regions" },
-  { id: "northland", label: "Northland", words: ["northland","whangarei","bay of islands","kerikeri","kaikohe","kaitaia","russell","hokianga","cape reinga"], bodyWords: ["northland"] },
-  { id: "auckland", label: "Auckland", words: ["auckland"], bodyWords: ["auckland"] },
+  { id: "northland", label: "Northland", words: ["northland","whangarei","bay of islands","kerikeri","kaikohe","kaitaia","russell","hokianga","cape reinga"], bodyWords: ["northland"], exclude: ["virgil"] },
+  { id: "auckland", label: "Auckland", words: ["auckland"], bodyWords: [] },
   { id: "waikato", label: "Waikato", words: ["waikato","hamilton","cambridge","te awamutu","matamata","huntly","morrinsville","raglan"], bodyWords: ["waikato"], exclude: ["hamilton jet","lewis hamilton"] },
-  { id: "coromandel", label: "Coromandel", words: ["coromandel","thames","whitianga","whangamata"], bodyWords: ["coromandel"] },
+  { id: "coromandel", label: "Coromandel", words: ["coromandel","thames","whitianga","whangamata"], bodyWords: ["coromandel"], excludeBody: ["coromandel press"] },
   { id: "bay-of-plenty", label: "Bay of Plenty", words: ["bay of plenty","tauranga","rotorua","whakatane","opotiki"], bodyWords: ["bay of plenty"] },
   { id: "taupo", label: "Taupo", words: ["taupo","turangi"], bodyWords: ["taupo"] },
   { id: "king-country", label: "King Country", words: ["king country","te kuiti","taumarunui"], bodyWords: ["king country"] },
   { id: "taranaki", label: "Taranaki", words: ["taranaki","new plymouth","hawera","stratford","eltham","inglewood","waitara"], bodyWords: ["taranaki"] },
-  { id: "whanganui", label: "Whanganui", words: ["whanganui","wanganui"], bodyWords: ["whanganui","wanganui"] },
+  { id: "whanganui", label: "Whanganui", words: ["whanganui","wanganui"], bodyWords: ["whanganui","wanganui"], excludeBody: ["whanganui-a-hei"] },
   { id: "manawatu", label: "Manawatu", words: ["manawatu","palmerston north","feilding","levin","foxton","dannevirke","taihape"], bodyWords: ["manawatu"] },
   { id: "hawkes-bay", label: "Hawke's Bay", words: ["hawke","napier","hastings","wairoa","waipukurau","havelock north"], bodyWords: ["hawke"] },
   { id: "wairarapa", label: "Wairarapa", words: ["wairarapa","masterton","carterton","greytown","featherston","martinborough"], bodyWords: ["wairarapa"] },
-  { id: "wellington", label: "Wellington", words: ["wellington","porirua","hutt","kapiti","paraparumu","otaki"], bodyWords: ["wellington"] },
+  { id: "wellington", label: "Wellington", words: ["wellington","porirua","hutt","kapiti","paraparumu","otaki"], bodyWords: [] },
   { group: "South Island regions" },
-  { id: "nelson", label: "Nelson", words: ["nelson","motueka","takaka","tasman"], bodyWords: ["nelson"] },
+  { id: "nelson", label: "Nelson", words: ["nelson","motueka","takaka","tasman"], bodyWords: ["nelson"], exclude: ["tasman relations"], excludeBody: ["max nelson"] },
   { id: "marlborough", label: "Marlborough", words: ["marlborough","blenheim","picton","kaikoura"], bodyWords: ["marlborough"] },
-  { id: "canterbury", label: "Canterbury", words: ["canterbury","christchurch","timaru","ashburton","rangiora","akaroa"], bodyWords: ["canterbury"] },
-  { id: "west-coast", label: "West Coast", words: ["west coast","greymouth","westport","hokitika","reefton"], bodyWords: ["west coast"] },
+  { id: "canterbury", label: "Canterbury", words: ["canterbury","christchurch","timaru","ashburton","rangiora","akaroa"], bodyWords: ["canterbury"], exclude: ["printed christchurch"] },
+  { id: "west-coast", label: "West Coast", words: ["west coast","greymouth","westport","hokitika","reefton"], bodyWords: [] },
   { id: "otago", label: "Otago", words: ["otago","dunedin","queenstown","wanaka","alexandra","cromwell","oamaru","balclutha"], bodyWords: ["otago"] },
   { id: "southland", label: "Southland", words: ["southland","invercargill","gore","te anau","fiordland","milford"], bodyWords: ["southland"] },
   { group: "Topics" },
   { id: "maori", label: "Māori", words: ["maori","iwi","hapu","waka","marae","waitangi","treaty","tangata whenua","kaumatua","haka","hongi","moko"], bodyWords: ["maori","iwi","hapu","waka","marae","waitangi","treaty","tangata whenua","kaumatua","haka","hongi","moko"] },
   { id: "war", label: "War", words: ["war","wartime","ww1","ww2","world war","gallipoli","anzac","military","soldier","battle","army","navy","air force","rnzaf","trench","veteran","somme","passchendaele","el alamein","vietnam","korea","regiment","battalion"], bodyWords: ["anzac","gallipoli","somme","passchendaele","el alamein","rnzaf","regiment","battalion","ww1","ww2","world war","veteran","trench","military","soldier"] },
   { id: "maritime", label: "Maritime & Ships", words: ["ship","shipping","maritime","boat","yacht","ferry","harbour","sail","seafarer","naval","wreck"], bodyWords: ["maritime","boat","boats","yacht","yachts","yachting","ferry","ferries","harbour","harbours","sail","sailing","sailed","sails","seafarer","seafarers","naval","wreck","wrecks","wrecked"] },
-  { id: "railways", label: "Railways & Trams", words: ["railway","rail","train","locomotive","tram"], bodyWords: ["railway","railways","rail","rails","train","trains","locomotive","locomotives","tram","trams"] },
+  { id: "railways", label: "Railways & Trams", words: ["railway","rail","trains","locomotive","tram"], bodyWords: ["railway","railways","rail","rails","trains","locomotive","locomotives","tram","trams"], exclude: ["road train","training days"] },
   { id: "road-transport", label: "Road & Transport", words: ["transport","road","coach","truck","motor"], bodyWords: ["transport","road","roads","coach","coaches","truck","trucks","motor","motors"] },
-  { id: "aviation", label: "Aviation", words: ["aviation","aircraft","pilot","aeroplane","airplane","flying"], bodyWords: ["aviation","aircraft","pilot","pilots","aeroplane","aeroplanes","airplane","airplanes","flying"] },
-  { id: "hunting-fishing", label: "Hunting & Fishing", words: ["hunt","fish","trout","deer","duckshoot","angl"], bodyWords: ["hunt","hunting","hunter","hunters","fish","fishing","fisherman","fishermen","trout","deer","duckshoot","angling","angler","anglers"] },
+  { id: "aviation", label: "Aviation", words: ["aviation","aircraft","pilot","aeroplane","airplane","flying"], bodyWords: ["aviation","aircraft","pilot","pilots","aeroplane","aeroplanes","airplane","airplanes"] },
+  { id: "hunting-fishing", label: "Hunting & Fishing", words: ["hunt","fish","trout","deer","duckshoot","angling","angler"], bodyWords: ["hunt","hunting","hunter","hunters","fish","fishing","fisherman","fishermen","trout","deer","duckshoot","angling","angler","anglers"] },
   { id: "family", label: "Family & Genealogy", words: ["family","genealog","ancestor","descendant"], bodyWords: ["genealogy","genealogical","ancestor","ancestors","descendant","descendants"] },
   { id: "church-school", label: "Church & School", words: ["church","school","education","college","parish","st john","st paul","st mark","st mary","st peter","st andrew","st luke","st matthew","st joseph","st patrick","st george","st james","st thomas","st anne","st cuthbert","st hilda","st bede"], bodyWords: [], exclude: ["ian church"] },
-  { id: "gold-mining", label: "Gold & Mining", words: ["gold","mining","miner","goldfield"], bodyWords: ["gold","mining","miner","miners","goldfield","goldfields"] },
-  { id: "natural-history", label: "Natural History", words: ["bird","plant","flora","fauna","geology","butterfl","moth","tree","flower","insect","shell"], bodyWords: ["bird","birds","birding","plant","plants","flora","fauna","geology","butterfly","butterflies","moth","moths","flower","flowers","insect","insects","shell","shells"] },
+  { id: "gold-mining", label: "Gold & Mining", words: ["gold","mining","miner","goldfield"], bodyWords: ["mining","miner","miners","goldfield","goldfields"], exclude: ["golden jubilee","golden anniversary","golden age","golden haze","golden years","golden shears","golden arches","little golden book","a golden bay life","bnz in golden bay","golden bay walks"] },
+  { id: "natural-history", label: "Natural History", words: ["bird","plant","flora","fauna","geology","butterfl","moths","flower","insect","shell"], bodyWords: ["bird","birds","birding","plant","plants","flora","fauna","geology","butterfly","butterflies","moth","moths","flower","flowers","insect","insects","shell","shells"], exclude: ["ulster plantation","shell oil","butterfly house"] },
   { id: "art-photo", label: "Art & Photography", words: ["artist","painting","photography","artwork","sculpture","sculptor","photographer"], bodyWords: ["artist","artists","sculpture","sculptures"] },
   { id: "biography", label: "Biography & Memoir", words: ["biograph","memoir","memories","autobiograph"], bodyWords: ["biography","biographies","biographical","memoir","memoirs","autobiography","autobiographies"] },
   { id: "sport", label: "Sport", words: ["rugby","cricket","sport","racing","horse","football"], bodyWords: ["rugby","cricket","sport","sports","racing","football"] },
-  { id: "farming", label: "Farming & Country", words: ["farm","station","rural","sheep","cattle","wool"], bodyWords: ["farming","farmer","farmers","sheep","cattle","wool","rural"] },
+  { id: "farming", label: "Farming & Country", words: ["farm","station","rural","sheep","cattle","wool"], bodyWords: ["farming","farmer","farmers","sheep","cattle","wool","rural"], exclude: ["stationary office","police station","mcmurdo station","mission station","whaling station","quarantine station","rural road transport"] },
 ];
 function normSubjectText(s){ return (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[.']/g, ""); }
 /* Subject panel layout: right-hand column on wide screens, dropdown above the books on phones. */
@@ -346,17 +346,26 @@ searchInput.addEventListener("input", () => {
   }
   let activeSubject = null;
   function subjectMatches(item, subject) {
+    // Category equals subject matter: a book belongs in a subject only if
+    // the book is ABOUT that subject. A word in the title or description is
+    // not enough on its own — training is not trains, a person's name is not
+    // a place, a publisher's address is not the subject, and a golden
+    // jubilee is not gold.
     const title = normSubjectText((item.title || "") + " " + (item.subtitle || ""));
+    const body = normSubjectText(item.body || "");
     // Exclude phrases veto the subject outright (a title saying "Hamilton
     // Jet" is the jet boat, not the city of Hamilton).
     if (subject.exclude && subject.exclude.some(x => title.indexOf(normSubjectText(x)) >= 0)) return false;
+    // excludeBody phrases are checked against the whole listing (title and
+    // description) — for a phrase that only ever appears in the description,
+    // e.g. "max nelson" is a person in the Molesworth book, not the city.
+    if (subject.excludeBody && subject.excludeBody.some(x => (title + " " + body).indexOf(normSubjectText(x)) >= 0)) return false;
     // Title or subtitle: any word at the start of a word (same as search).
     if (subject.words.some(w => wordStartsIn(title, normSubjectText(w)))) return true;
     // Description: only the subject's bodyWords, as whole words. A subject
     // with bodyWords [] (Church & School) matches on the title only — its
     // words turn up in the contents list of nearly every local history.
     const bodyWords = subject.bodyWords !== undefined ? subject.bodyWords : subject.words;
-    const body = normSubjectText(item.body || "");
     return bodyWords.some(w => wholeWordIn(body, normSubjectText(w)));
   }
   // Same test, but title and subtitle only — used to rank a subject's books
