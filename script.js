@@ -353,9 +353,13 @@ searchInput.addEventListener("input", () => {
     // jubilee is not gold.
     const title = normSubjectText((item.title || "") + " " + (item.subtitle || ""));
     const body = normSubjectText(item.body || "");
+    const opening = body.slice(0, 200);
     // Exclude phrases veto the subject outright (a title saying "Hamilton
-    // Jet" is the jet boat, not the city of Hamilton).
-    if (subject.exclude && subject.exclude.some(x => title.indexOf(normSubjectText(x)) >= 0)) return false;
+    // Jet" is the jet boat, not the city of Hamilton). They are checked
+    // against the title and against the opening of the description, where
+    // the book's real title usually sits — so "Ian Church" the author
+    // vetoes Church & School even when he is only named in the opening.
+    if (subject.exclude && subject.exclude.some(x => title.indexOf(normSubjectText(x)) >= 0 || opening.indexOf(normSubjectText(x)) >= 0)) return false;
     // excludeBody phrases are checked against the whole listing (title and
     // description) — for a phrase that only ever appears in the description,
     // e.g. "max nelson" is a person in the Molesworth book, not the city.
@@ -366,13 +370,26 @@ searchInput.addEventListener("input", () => {
     // with bodyWords [] (Church & School) matches on the title only — its
     // words turn up in the contents list of nearly every local history.
     const bodyWords = subject.bodyWords !== undefined ? subject.bodyWords : subject.words;
+    // Opening of the description (first 200 characters): the book's real
+    // title usually sits here, so it is tested like a title — but with
+    // whole-word matching only, so "Churchill" cannot match "church", and
+    // title-only subjects (bodyWords []) skip it, because their openings
+    // are full of publisher addresses.
+    if (bodyWords.length > 0 && subject.words.some(w => wholeWordIn(opening, normSubjectText(w)))) return true;
     return bodyWords.some(w => wholeWordIn(body, normSubjectText(w)));
   }
   // Same test, but title and subtitle only — used to rank a subject's books
-  // so the books actually about the subject lead the list.
+  // so the books actually about the subject lead the list. The opening of
+  // the description counts as title text too (the book's real title usually
+  // sits there), with the same whole-word guard and title-only skip as in
+  // subjectMatches.
   function subjectTitleMatches(item, subject) {
     const text = normSubjectText((item.title || "") + " " + (item.subtitle || ""));
-    return subject.words.some(w => wordStartsIn(text, normSubjectText(w)));
+    if (subject.words.some(w => wordStartsIn(text, normSubjectText(w)))) return true;
+    const bodyWords = subject.bodyWords !== undefined ? subject.bodyWords : subject.words;
+    if (bodyWords.length === 0) return false;
+    const opening = normSubjectText(item.body || "").slice(0, 200);
+    return subject.words.some(w => wholeWordIn(opening, normSubjectText(w)));
   }
   function buildSubjectPanel() {
     const list = document.getElementById("product-list");
