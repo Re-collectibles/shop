@@ -9,6 +9,11 @@ let PHOTOS = {};
    changed-books toggle (a top-level function) can re-render the
    catalogue after filtering it. */
 let applyCatalogueViewFn = null;
+/* Changed-books view flag — top level on purpose: the banner button,
+   the edit-list button and setPreviewMode (all top level) read and
+   write it, and the catalogue filter inside the callback reads it too.
+   It must NOT live inside the callback, or those top-level reads throw. */
+let showChangedOnly = false;
 fetch("data/photos.json").then(r => r.ok ? r.json() : {}).then(j => { PHOTOS = j || {}; }).catch(() => {});
 function photoFor(item){ const ph = PHOTOS[item.product_id_for_member] || PHOTOS[item.sku] || null; if (!ph) return null; const entry = previewEntryFor(item); if (entry && entry.swapPhotos && ph.cover && ph.contents) return { cover: ph.contents, contents: ph.cover }; return ph; }
 function coverImg(item){ const ph = photoFor(item); if(!ph || !ph.cover) return ""; return `<img class="shop-cover" src="${ph.cover}" alt="Cover" loading="lazy" style="width:100%;border-radius:6px;margin-bottom:8px;">`; }
@@ -420,8 +425,7 @@ searchInput.addEventListener("input", () => {
   /* Changed-books view (Dec 2026): while testing edits, show only the
      books that have a queued edit, as a separate page — so Malcolm can
      review all his changes in one place instead of hunting through the
-     full catalogue. */
-  let showChangedOnly = false;
+     full catalogue. The flag itself lives at the top of the file. */
   function changedPrs() {
     return new Set(loadEditQueue().map((e) => e.pr));
   }
