@@ -82,7 +82,7 @@ function normSubjectText(s){ return (s || "").toLowerCase().normalize("NFD").rep
 /* Subject panel layout: right-hand column on wide screens, dropdown above the books on phones. */
 (function(){
   const st = document.createElement("style");
-  st.textContent = ".catalogue-wrap{display:flex;gap:24px;align-items:flex-start;}.catalogue-wrap #product-list{flex:1 1 auto;min-width:0;}.subject-panel{flex:0 0 240px;width:240px;background:#fffdf7;border:1px solid #e3d9c2;border-radius:8px;padding:14px 16px;position:sticky;top:16px;}.subject-panel h3{margin:0 0 4px;font-size:17px;}.subject-panel .subject-toggle{display:none;}.subject-group{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8a7a5a;margin:14px 0 4px;}.subject-btn{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid #f0e8d5;padding:7px 2px;cursor:pointer;font-size:15px;color:var(--ink,#1a1208);}.subject-btn:hover{color:#a33;}.subject-btn[aria-pressed=\"true\"]{font-weight:700;border-left:3px solid #b5892e;padding-left:8px;}.subject-count{color:#8a7a5a;font-size:13px;white-space:nowrap;}@media (max-width:900px){.catalogue-wrap{flex-direction:column;}.catalogue-wrap #product-list{width:100%;}.subject-panel{width:100%;flex:none;position:static;order:-1;padding:10px 14px;}.subject-panel .subject-toggle{display:block;width:100%;text-align:left;background:none;border:none;font-size:16px;font-weight:700;cursor:pointer;padding:4px 0;color:var(--ink,#1a1208);}.subject-panel .subject-list{display:none;}.subject-panel.subject-open .subject-list{display:block;}}";
+  st.textContent = ".featured-top{display:flex;gap:24px;align-items:flex-start;}.featured-top #featured-list{flex:1 1 auto;min-width:0;}.subject-panel{flex:0 0 240px;width:240px;background:#fffdf7;border:1px solid #e3d9c2;border-radius:8px;padding:14px 16px;position:sticky;top:16px;}.subject-panel h3{margin:0 0 4px;font-size:17px;}.subject-panel .subject-toggle{display:none;}.subject-group{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8a7a5a;margin:14px 0 4px;}.subject-btn{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid #f0e8d5;padding:7px 2px;cursor:pointer;font-size:15px;color:var(--ink,#1a1208);}.subject-btn:hover{color:#a33;}.subject-btn[aria-pressed=\"true\"]{font-weight:700;border-left:3px solid #b5892e;padding-left:8px;}.subject-count{color:#8a7a5a;font-size:13px;white-space:nowrap;}@media (max-width:900px){.featured-top{flex-direction:column;}.subject-panel{width:100%;flex:none;position:static;order:-1;padding:10px 14px;}.subject-panel .subject-toggle{display:block;width:100%;text-align:left;background:none;border:none;font-size:16px;font-weight:700;cursor:pointer;padding:4px 0;color:var(--ink,#1a1208);}.subject-panel .subject-list{display:none;max-height:320px;overflow-y:auto;}.subject-panel.subject-open .subject-list{display:block;}}";
   document.head.appendChild(st);
 })();
 function contentsImg(item){ const ph = photoFor(item); if(!ph || !ph.contents) return ""; return `<img class="shop-contents" src="${ph.contents}" alt="Contents page" loading="lazy" style="width:100%;border-radius:6px;">`; }
@@ -194,7 +194,7 @@ function loadCatalogue(csvPath) {
       updateSearchCount(allData.length, false);
 
       top300 = [...allData].sort((a, b) => b.start_price - a.start_price).slice(0, 300);
-      featured = pickRandomUniqueFrom(top300, 5);
+      featured = pickRandomUniqueFrom(top300, 4);
 
       renderFeatured();
 
@@ -234,7 +234,7 @@ function loadCatalogue(csvPath) {
       setTimeout(buildSubjectPanel, 0);
 
       rotationInterval = setInterval(() => {
-        featured = pickRandomUniqueFrom(top300, 5);
+        featured = pickRandomUniqueFrom(top300, 4);
         renderFeatured(true);
       }, 30000);
 
@@ -306,10 +306,45 @@ function updateFeaturedSearching() {
     const orderedFiltered = orderCatalogue(filtered).map(item => ({ item, rank: searchRank(item, words) })).sort((a, b) => a.rank - b.rank).map(entry => entry.item);
     renderAllProducts(orderedFiltered);
     updateSearchCount(filtered.length, true, query, activeSubject ? '"' + query + '" in ' + activeSubject.label : "");
+    // No results inside a picked subject: offer to search the full catalogue.
+    if (filtered.length === 0 && activeSubject) {
+      const el = document.getElementById("search-count");
+      if (el) {
+        const link = document.createElement("button");
+        link.type = "button";
+        link.textContent = "Search full catalogue instead";
+        link.style.cssText = "background:none;border:none;padding:0;margin:0;cursor:pointer;color:#a33;text-decoration:underline;font:inherit;";
+        link.addEventListener("click", () => {
+          activeSubject = null;
+          document.querySelectorAll(".subject-btn").forEach(b => {
+            b.setAttribute("aria-pressed", b.dataset.subjectId === "" ? "true" : "false");
+          });
+          const subjectPanel = document.getElementById("subject-panel");
+          if (subjectPanel) subjectPanel.classList.remove("subject-open");
+          const subjectToggle = document.querySelector(".subject-toggle");
+          if (subjectToggle) subjectToggle.setAttribute("aria-expanded", "false");
+          applyCatalogueView();
+        });
+        el.appendChild(document.createTextNode(" — "));
+        el.appendChild(link);
+      }
+    }
     searchTracker?.schedule(query, filtered.length);
   }
   function runSearch() { applyCatalogueView(); }
 searchInput.addEventListener("input", () => {
+  // Typing a search resets to the full catalogue: drop any picked subject
+  // so the search covers every book, not just that subject.
+  if (searchInput.value.trim().length > 0 && activeSubject) {
+    activeSubject = null;
+    document.querySelectorAll(".subject-btn").forEach(b => {
+      b.setAttribute("aria-pressed", b.dataset.subjectId === "" ? "true" : "false");
+    });
+    const subjectPanel = document.getElementById("subject-panel");
+    if (subjectPanel) subjectPanel.classList.remove("subject-open");
+    const subjectToggle = document.querySelector(".subject-toggle");
+    if (subjectToggle) subjectToggle.setAttribute("aria-expanded", "false");
+  }
   clearTimeout(searchDebounceTimer);
   searchDebounceTimer = setTimeout(runSearch, 300);
       });
@@ -392,17 +427,22 @@ searchInput.addEventListener("input", () => {
     return subject.words.some(w => wholeWordIn(opening, normSubjectText(w)));
   }
   function buildSubjectPanel() {
-    const list = document.getElementById("product-list");
-    if (!list || document.getElementById("subject-panel")) return;
-    const wrap = document.createElement("div");
-    wrap.className = "catalogue-wrap";
-    list.parentNode.insertBefore(wrap, list);
-    wrap.appendChild(list);
+    // Browse by subject lives at the top, beside the featured books, so it
+    // is visible when the shop opens (it used to sit in the catalogue, below
+    // the featured section). Featured is 4 books now, the subject panel
+    // takes the space the 5th featured book used.
+    const featuredList = document.getElementById("featured-list");
+    const featuredWrapper = document.getElementById("featured-wrapper");
+    if (!featuredList || !featuredWrapper || document.getElementById("subject-panel")) return;
+    const top = document.createElement("div");
+    top.className = "featured-top";
+    featuredWrapper.insertBefore(top, featuredList);
+    top.appendChild(featuredList);
     const panel = document.createElement("aside");
-    panel.className = "subject-panel";
+    panel.className = "subject-panel subject-open";
     panel.id = "subject-panel";
-    panel.innerHTML = `<h3>Browse by subject</h3><button type="button" class="subject-toggle" aria-expanded="false">Browse by subject &#9662;</button><div class="subject-list"></div>`;
-    wrap.appendChild(panel);
+    panel.innerHTML = `<h3>Browse by subject</h3><button type="button" class="subject-toggle" aria-expanded="true">Browse by subject &#9662;</button><div class="subject-list"></div>`;
+    top.appendChild(panel);
     const listEl = panel.querySelector(".subject-list");
     const toggle = panel.querySelector(".subject-toggle");
     toggle.addEventListener("click", () => {
