@@ -976,8 +976,11 @@ window.addEventListener("storage", (e) => {
    - Photos can only be uploaded and fully reordered in My Products — the
      shop only knows the cover and contents photos, so in the shop the only
      photo change is swapping those two. The My Products button opens the
-     business account's product list in a new window and copies the book's
-     PR code, to paste into the My Products search box. (The
+     book's own My Products page in a popup, already filtered to just this
+     book (?search=PR...). One click on the book's title in the popup opens
+     its edit page. The direct edit page can't be linked straight from the
+     shop — its address uses two long Trade Me numbers, not the PR code,
+     and those numbers are not in the shop data. (The
      trademe.co.nz/a/my-products address is a dead end — past browser work
      found it returns "page not found" and reached My Products through
      sell.trademe.co.nz instead.)
@@ -1177,9 +1180,16 @@ function fallbackCopy(t) {
   } catch (e) {}
 }
 function openMyProducts(pr, statusEl) {
+  /* Open the book's own My Products page in a popup, already filtered to
+     just this book (?search=PR... shows the one result). The direct edit
+     page can't be linked straight from the shop — its address uses two
+     long Trade Me numbers, not the PR code, and those numbers are not in
+     the shop data — so the popup lands on the single-result list and one
+     click on the book's title opens its edit page. */
   copyText(pr || "");
-  window.open(MY_PRODUCTS_URL, "_blank", "noopener");
-  if (statusEl) statusEl.textContent = "My Products opened in a new window — " + (pr || "") + " copied, paste it into the My Products search box to find this book.";
+  const url = MY_PRODUCTS_URL + "?search=" + encodeURIComponent(pr || "");
+  window.open(url, "myproducts-" + (pr || "book"), "width=1100,height=800,resizable=yes,scrollbars=yes");
+  if (statusEl) statusEl.textContent = "My Products opened in a popup, filtered to this book — click its title to open the edit page. " + (pr || "") + " is copied too, in case you need it.";
 }
 function attachOwnerEdit(panelEl, item) {
   if (!isOwnerMode()) return;
