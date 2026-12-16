@@ -4,6 +4,11 @@
 
 let allData = [];
 let PHOTOS = {};
+/* The catalogue re-render lives inside the Papa.parse callback below, so
+   it is not in scope at the top level — this holds it so the
+   changed-books toggle (a top-level function) can re-render the
+   catalogue after filtering it. */
+let applyCatalogueViewFn = null;
 fetch("data/photos.json").then(r => r.ok ? r.json() : {}).then(j => { PHOTOS = j || {}; }).catch(() => {});
 function photoFor(item){ const ph = PHOTOS[item.product_id_for_member] || PHOTOS[item.sku] || null; if (!ph) return null; const entry = previewEntryFor(item); if (entry && entry.swapPhotos && ph.cover && ph.contents) return { cover: ph.contents, contents: ph.cover }; return ph; }
 function coverImg(item){ const ph = photoFor(item); if(!ph || !ph.cover) return ""; return `<img class="shop-cover" src="${ph.cover}" alt="Cover" loading="lazy" style="width:100%;border-radius:6px;margin-bottom:8px;">`; }
@@ -360,6 +365,9 @@ function updateFeaturedSearching() {
     }
     searchTracker?.schedule(query, filtered.length);
   }
+  /* Expose the re-render so the top-level changed-books toggle can call
+     it (it is not in scope up there). */
+  applyCatalogueViewFn = applyCatalogueView;
   function runSearch() { applyCatalogueView(); }
 searchInput.addEventListener("input", () => {
   // Typing a search resets to the full catalogue: drop any picked subject
@@ -1030,7 +1038,8 @@ function setChangedOnly(on) {
   if (searchWrap) searchWrap.style.display = on ? "none" : "";
   const changedBtn = document.getElementById("preview-changed-btn");
   if (changedBtn) changedBtn.textContent = on ? "Back to full catalogue" : "See changed books";
-  if (typeof applyCatalogueView === "function") applyCatalogueView();
+  if (typeof applyCatalogueViewFn === "function") applyCatalogueViewFn();
+  else if (typeof applyCatalogueView === "function") applyCatalogueView();
   if (on) window.scrollTo({ top: 0, behavior: "smooth" });
 }
 function isPreviewMode() {
