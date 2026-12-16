@@ -335,15 +335,35 @@ a:hover {
 /* Wide desktop: 5 catalogue cards per row, in the original container
    width, so the cards are narrower. Featured is unchanged (5 cards). */
 @media (min-width: 1101px) {
-  .catalogue-section #product-list {
+  .catalogue-section #product-list,
+  .catalogue-block #product-list {
     grid-template-columns: repeat(5, 1fr);
   }
 }
-.featured-section,
-.catalogue-section {
+.featured-section {
   max-width: 1400px;
   margin: 0 auto;
   padding: 0 20px;
+}
+
+/* Left column beside the subject panel: featured books, then the search bar,
+   then the catalogue, so the space under the featured books is filled with
+   stock instead of sitting empty (Dec 2026). */
+.featured-main {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+.featured-main #featured-list {
+  margin-bottom: 0;
+}
+.featured-main .search-wrapper {
+  margin: 0 auto;
+  width: 100%;
+}
+.catalogue-block .section-header {
+  margin-top: 2px;
 }
 
 .featured {
@@ -611,7 +631,7 @@ a:hover {
   .header-title-block h1 { font-size: 32px; }
   .featured { grid-template-columns: repeat(3, 1fr); }
   .section-header { margin: 24px 10px 16px; }
-  .featured-section, .catalogue-section { padding: 0 10px; }
+  .featured-section { padding: 0 10px; }
 }
 
 @media (max-width: 600px) {
@@ -623,6 +643,11 @@ a:hover {
   #product-list .product .truncated { display: none; }
   #product-list .product .show-more { display: none; }
   .search-wrapper { padding: 0 10px; }
+  /* Mobile: search first, then featured, then catalogue (subject toggle stays
+     above them via .subject-panel order:-1). */
+  .featured-main .search-wrapper { order: 1; }
+  .featured-main #featured-list { order: 2; }
+  .featured-main .catalogue-block { order: 3; }
 }
 
 @media (max-width: 400px) {
@@ -666,7 +691,7 @@ body {
   body.home .site-nav { order: 2; }
   body.home .search-wrapper { order: 3; }
   body.home .featured-section { order: 4; }
-  body.home .catalogue-section { order: 5; }
+
   body.home .site-footer { order: 6; }
   .top-header {
     padding: 12px 12px 0;
