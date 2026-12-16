@@ -101,35 +101,36 @@
       <div class="section-rule"></div>
     </div>
     <div id="featured-wrapper">
-      <div id="featured-list" class="featured"></div>
+      <div class="featured-top">
+        <div class="featured-main">
+          <div id="featured-list" class="featured"></div>
+          <!-- Search: under the featured listings, above the catalogue -->
+          <div class="search-wrapper">
+            <div class="search-inner">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="search" placeholder="Search the catalogue…" autocomplete="off">
+              <button id="clear-search" aria-label="Clear search">✕</button>
+            </div>
+            <div id="search-count" class="search-count"></div>
+          </div>
+          <!-- Catalogue: starts right under the search, beside the subject panel -->
+          <div class="catalogue-block" id="catalogue-block">
+            <div class="section-header">
+              <div class="section-rule"></div>
+              <h2 class="section-title">
+                <span class="section-title-deco">✦</span>
+                Full Catalogue
+                <span class="section-title-deco">✦</span>
+              </h2>
+              <div class="section-rule"></div>
+            </div>
+            <div id="product-list"></div>
+          </div>
+        </div>
+        <!-- Browse by subject panel is inserted here by script.js -->
+      </div>
       <div id="expanded-list" class="expanded-list"></div>
     </div>
-  </section>
-  
-  <!-- Search -->
-<div class="search-wrapper">
-  <div class="search-inner">
-    <span class="search-icon">🔍</span>
-    <input type="text" id="search" placeholder="Search the catalogue…" autocomplete="off">
-    <button id="clear-search" aria-label="Clear search">✕</button>
-  </div>
-  <div id="search-count" class="search-count"></div>
-</div>
-  <!-- Catalogue Section -->
-  <section class="catalogue-section">
-    <div class="section-header">
-      <div class="section-rule"></div>
-      <h2 class="section-title">
-        <span class="section-title-deco">✦</span>
-        Full Catalogue
-        <span class="section-title-deco">✦</span>
-      </h2>
-      <div class="section-rule"></div>
-    </div>
-    
-    
-
-    <div id="product-list"></div>
   </section>
 
   <!-- Footer -->
