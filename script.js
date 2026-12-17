@@ -1366,16 +1366,17 @@ function fallbackCopy(t) {
   } catch (e) {}
 }
 function openMyProducts(pr, statusEl) {
-  /* Open the book's own My Products page in a popup, already filtered to
-     just this book (?search=PR... shows the one result). The direct edit
-     page can't be linked straight from the shop — its address uses two
-     long Trade Me numbers, not the PR code, and those numbers are not in
-     the shop data — so the popup lands on the single-result list and one
-     click on the book's title opens its edit page. */
+  /* Open the book's My Products list in a popup. Trade Me ignores the
+     ?search=PR... part of the link, so the popup lands on whatever My
+     Products last showed — it does NOT filter to this book. The PR code
+     is copied to the clipboard, so pasting it into the My Products search
+     box finds the one book. The real fix is the PR -> edit-URL map
+     (myproducts-edit-map.txt): once it covers the whole catalogue, this
+     can open the book's own edit page directly and no search is needed. */
   copyText(pr || "");
   const url = MY_PRODUCTS_URL + "?search=" + encodeURIComponent(pr || "");
   window.open(url, "myproducts-" + (pr || "book"), "width=1100,height=800,resizable=yes,scrollbars=yes");
-  if (statusEl) statusEl.textContent = "My Products opened in a popup, filtered to this book — click its title to open the edit page. " + (pr || "") + " is copied too, in case you need it.";
+  if (statusEl) statusEl.textContent = "My Products opened in a popup — it shows the last page you had open. Paste the copied " + (pr || "") + " into the My Products search box to find this book, then click its title to open the edit page.";
 }
 function attachOwnerEdit(panelEl, item) {
   if (!isOwnerMode()) return;
