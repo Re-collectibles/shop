@@ -998,6 +998,14 @@ window.addEventListener("storage", (e) => {
      in the list, but it is only done when Malcolm says so in chat. */
 const OWNER_KEY = "re-collectibles-owner";
 const EDIT_QUEUE_KEY = "re-collectibles-edit-queue";
+/* Owner code (Dec 2026): typing this code in the header code box turns
+   owner mode on. The discount-code feature will reuse the same box later;
+   for now only the owner code acts. */
+const OWNER_CODE = "iolkm!!";
+function checkOwnerCode(code) {
+  if ((code || "").trim() === OWNER_CODE) { setOwnerMode(true); return true; }
+  return false;
+}
 const MY_PRODUCTS_URL = "https://sell.trademe.co.nz/re-collectibles/Product/List/TradeMe";
 
 function isOwnerMode() {
@@ -1381,6 +1389,25 @@ function updateOwnerUI() {
     e.preventDefault();
     setOwnerMode(!isOwnerMode());
   });
+  /* Header code box: the owner's code turns owner mode on. Discount
+     codes will be handled here later; for now only the owner code acts. */
+  const codeInput = document.getElementById("owner-code-input");
+  const codeBtn = document.getElementById("owner-code-btn");
+  if (codeInput && codeBtn) {
+    const submitCode = () => {
+      if (checkOwnerCode(codeInput.value)) {
+        codeInput.value = "";
+        codeInput.placeholder = "Owner mode on";
+      } else {
+        codeInput.value = "";
+        codeInput.placeholder = "Code not recognised";
+      }
+    };
+    codeBtn.addEventListener("click", submitCode);
+    codeInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); submitCode(); }
+    });
+  }
   const queueLink = document.getElementById("edit-queue-link");
   if (queueLink) queueLink.addEventListener("click", (e) => {
     e.preventDefault();

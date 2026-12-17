@@ -167,6 +167,37 @@ a:hover {
   gap: 7px;
 }
 
+/* Header code box (Dec 2026): top right in the header. The owner's code
+   turns owner mode on; discount codes will reuse this box later. */
+.owner-code-box {
+  display: flex;
+  gap: 6px;
+  align-self: flex-end;
+}
+.owner-code-box input {
+  width: 150px;
+  padding: 6px 9px;
+  border: 1px solid var(--parchment);
+  border-radius: 4px;
+  background: rgba(248,243,232,0.12);
+  color: var(--cream);
+  font-family: var(--font-body);
+  font-size: 13px;
+}
+.owner-code-box input::placeholder { color: rgba(248,243,232,0.6); }
+.owner-code-box button {
+  padding: 6px 12px;
+  border: 1px solid var(--gold);
+  border-radius: 4px;
+  background: var(--gold);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.owner-code-box button:hover { background: var(--gold-light); }
+
 .header-info-row {
   display: flex;
   align-items: center;
