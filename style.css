@@ -1289,6 +1289,13 @@ body {
 .owner-picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
 .owner-picker-photo { border: 1px solid var(--cream-dark); border-radius: var(--radius); padding: 6px; background: #fffdf7; }
 .owner-picker-photo img { width: 100%; height: auto; border-radius: 4px; display: block; margin-bottom: 4px; }
+/* Edit-mode-only photo badges (Dec 2026): the display-order number (1 is
+   the cover) on one corner and an X to remove the photo on the other.
+   They live only inside the edit-form picker, so they never appear on
+   the normal opened-book view. */
+.owner-picker-thumb { position: relative; }
+.owner-picker-num { position: absolute; top: 4px; left: 4px; min-width: 22px; height: 22px; line-height: 22px; text-align: center; border-radius: 50%; background: var(--ink); color: var(--cream); font-size: 13px; font-weight: 700; }
+.owner-picker-remove { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; line-height: 20px; text-align: center; border-radius: 50%; border: 1px solid #fff; background: rgba(0,0,0,0.65); color: #fff; font-size: 15px; cursor: pointer; padding: 0; }
 .owner-picker-pick label { display: block; font-weight: 400; font-size: 13px; margin-top: 2px; }
 .owner-picker-order { margin-top: 4px; }
 .owner-picker-up,

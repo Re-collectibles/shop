@@ -1411,6 +1411,32 @@ function pickerCandidates(rawPh){
   });
   return out;
 }
+/* Display-order numbers on the picker photos (Dec 2026): 1 is the cover,
+   then the contents page (if any), then the extras in grid order. A photo
+   that is not shown (not cover, contents or extra) gets no number. The
+   badges live only in the edit-form picker, so they never appear on the
+   normal opened-book view. Re-run after every pick, reorder or removal. */
+function updatePickerNumbers(slot){
+  const rows = [...slot.querySelectorAll(".owner-picker-photo")];
+  const coverEl = slot.querySelector('input[name="pick-cover"]:checked');
+  const contentsEl = slot.querySelector('input[name="pick-contents"]:checked');
+  const coverUrl = coverEl ? coverEl.value : null;
+  const contentsUrl = (contentsEl && contentsEl.value) ? contentsEl.value : null;
+  let n = contentsUrl ? 3 : 2;
+  rows.forEach((row) => {
+    const numEl = row.querySelector(".owner-picker-num");
+    if (!numEl) return;
+    const coverRadio = row.querySelector('input[name="pick-cover"]');
+    const url = coverRadio ? coverRadio.value : null;
+    const extraBox = row.querySelector(".pick-extra");
+    let num = "";
+    if (url && url === coverUrl) num = "1";
+    else if (url && contentsUrl && url === contentsUrl) num = "2";
+    else if (extraBox && extraBox.checked) { num = String(n); n++; }
+    numEl.textContent = num;
+    numEl.style.display = num ? "" : "none";
+  });
+}
 function showEditForm(slot, item, pr) {
   const rawPh = PHOTOS[pr] || PHOTOS[item.sku] || null;
   const ph = photoFor(item); // preview-aware: the photos as they show now
@@ -1430,7 +1456,11 @@ function showEditForm(slot, item, pr) {
       <div class="owner-picker-grid">
         ${candidates.map((u, i) => `
         <div class="owner-picker-photo">
-          <img src="${escapeHtml(thumbUrl(u))}" data-full="${escapeHtml(u)}" alt="Photo ${i + 1}" loading="lazy" onerror="this.onerror=null;this.src=this.dataset.full;">
+          <div class="owner-picker-thumb">
+            <img src="${escapeHtml(thumbUrl(u))}" data-full="${escapeHtml(u)}" alt="Photo ${i + 1}" loading="lazy" onerror="this.onerror=null;this.src=this.dataset.full;">
+            <span class="owner-picker-num" aria-label="Display order"></span>
+            <button type="button" class="owner-picker-remove" aria-label="Remove this photo from the shop listing">×</button>
+          </div>
           <div class="owner-picker-pick">
             <label><input type="radio" name="pick-cover" value="${escapeHtml(u)}"${u === curCover ? " checked" : ""}> Cover</label>
             <label><input type="radio" name="pick-contents" value="${escapeHtml(u)}"${u === curContents ? " checked" : ""}> Contents</label>
@@ -1472,11 +1502,46 @@ function showEditForm(slot, item, pr) {
   slot.querySelectorAll(".owner-picker-up").forEach((btn) => btn.addEventListener("click", () => {
     const row = btn.closest(".owner-picker-photo");
     if (row && row.previousElementSibling) row.parentNode.insertBefore(row, row.previousElementSibling);
+    updatePickerNumbers(slot);
   }));
   slot.querySelectorAll(".owner-picker-down").forEach((btn) => btn.addEventListener("click", () => {
     const row = btn.closest(".owner-picker-photo");
     if (row && row.nextElementSibling) row.parentNode.insertBefore(row.nextElementSibling, row);
+    updatePickerNumbers(slot);
   }));
+  /* Remove a photo from the shop listing (edit mode only): the row leaves
+     the picker, so it is no longer cover, contents or extra and will not
+     be shown. If it was the cover, the cover moves to the next photo;
+     if it was the contents page, the listing has no contents page. At
+     least one photo is always kept, so a book never loses its cover. */
+  slot.querySelectorAll(".owner-picker-remove").forEach((btn) => btn.addEventListener("click", () => {
+    const row = btn.closest(".owner-picker-photo");
+    if (!row) return;
+    const rows = [...slot.querySelectorAll(".owner-picker-photo")];
+    if (rows.length <= 1) return;
+    const wasCover = !!row.querySelector('input[name="pick-cover"]:checked');
+    const wasContents = !!row.querySelector('input[name="pick-contents"]:checked');
+    const remaining = rows.filter((r) => r !== row);
+    row.remove();
+    if (wasCover && remaining.length) {
+      /* Move the cover to the next photo that is not the contents page,
+         so one photo never ends up as both cover and contents. */
+      const nextCoverRow = remaining.find((r) => !r.querySelector('input[name="pick-contents"]:checked')) || remaining[0];
+      const nextCover = nextCoverRow.querySelector('input[name="pick-cover"]');
+      if (nextCover) nextCover.checked = true;
+    }
+    if (wasContents) {
+      const noneEl = slot.querySelector('input[name="pick-contents"][value=""]');
+      if (noneEl) noneEl.checked = true;
+    }
+    updatePickerNumbers(slot);
+  }));
+  /* Re-number whenever a pick changes (cover, contents or extra ticked).
+     Wired on the picker itself (a child of the form), so it is discarded
+     with the form and never accumulates across re-opens. */
+  const pickerEl = slot.querySelector(".owner-photo-picker");
+  if (pickerEl) pickerEl.addEventListener("change", () => updatePickerNumbers(slot));
+  updatePickerNumbers(slot);
   slot.querySelector(".owner-save-btn").addEventListener("click", () => {
     const pickCoverEl = hasPicker ? slot.querySelector('input[name="pick-cover"]:checked') : null;
     const pickContentsEl = hasPicker ? slot.querySelector('input[name="pick-contents"]:checked') : null;
