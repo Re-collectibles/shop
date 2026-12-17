@@ -15,7 +15,15 @@ let applyCatalogueViewFn = null;
    It must NOT live inside the callback, or those top-level reads throw. */
 let showChangedOnly = false;
 fetch("data/photos.json").then(r => r.ok ? r.json() : {}).then(j => { PHOTOS = j || {}; }).catch(() => {});
-function photoFor(item){ const ph = PHOTOS[item.product_id_for_member] || PHOTOS[item.sku] || null; if (!ph) return null; const entry = previewEntryFor(item); if (entry && entry.swapPhotos && ph.cover && ph.contents) return { cover: ph.contents, contents: ph.cover }; return ph; }
+/* photos.json entries carry cover + contents, and may also carry an
+   `extra` array (extra photos to show beyond cover and contents, in
+   display order). An extra photo is added by Muse on demand: Malcolm
+   says which photo to add for a book (he has it open in My Products),
+   Muse reads that book's My Products page and appends that photo's URL
+   to the book's `extra` array. Books without an `extra` array behave
+   exactly as before. The shop never invents a photo URL and cannot read
+   My Products itself. */
+function photoFor(item){ const ph = PHOTOS[item.product_id_for_member] || PHOTOS[item.sku] || null; if (!ph) return null; const entry = previewEntryFor(item); if (!entry) return ph; if (entry.cover !== undefined) return { cover: entry.cover || null, contents: entry.contents !== undefined ? entry.contents : ph.contents, extra: Array.isArray(entry.extra) ? entry.extra : (ph.extra || []) }; if (entry.swapPhotos && ph.cover && ph.contents) return { cover: ph.contents, contents: ph.cover, extra: ph.extra || [] }; return ph; }
 function coverImg(item){ const ph = photoFor(item); if(!ph || !ph.cover) return ""; return `<img class="shop-cover" src="${ph.cover}" alt="Cover" loading="lazy" style="width:100%;border-radius:6px;margin-bottom:8px;">`; }
 /* Card thumbnails (Dec 2026): 400px versions via wsrv.nl so cards load fast and use little data on mobile and desktop. Opened items still show the full-size photo. If the thumbnail service ever fails, the image falls back to the original full-size URL. To go back, use coverImg() on the cards again. */
 function thumbUrl(url){ if(!url) return url; const m = url.match(/storage\.googleapis\.com\/prod-photo-store-bucket\/(\d+)/); if(!m) return url; return "https://wsrv.nl/?url=ssl:storage.googleapis.com/prod-photo-store-bucket/" + m[1] + "&w=400&q=80&output=jpg"; }
@@ -95,6 +103,43 @@ function normSubjectText(s){ return (s || "").toLowerCase().normalize("NFD").rep
   document.head.appendChild(st);
 })();
 function contentsImg(item){ const ph = photoFor(item); if(!ph || !ph.contents) return ""; return `<img class="shop-contents" src="${ph.contents}" alt="Contents page" loading="lazy" style="width:100%;border-radius:6px;">`; }
+/* Extra photos (Dec 2026): the `extra` URLs from photos.json, shown after
+   the contents page on an opened book, same size cap as the contents. */
+function extraImgs(item){ const ph = photoFor(item); if(!ph || !Array.isArray(ph.extra) || !ph.extra.length) return ""; return ph.extra.filter(Boolean).map((u) => `<img class="shop-extra" src="${escapeHtml(u)}" alt="Extra photo" loading="lazy" style="width:100%;border-radius:6px;">`).join(""); }
+function photoCount(item){ const ph = photoFor(item); if(!ph) return 0; let n = 0; if(ph.cover) n++; if(ph.contents) n++; if(Array.isArray(ph.extra)) n += ph.extra.filter(Boolean).length; return n; }
+/* The photos block for an opened book: cover + contents + extras, plus a
+   plain instruction to tap a photo to see it bigger. The `photos-N`
+   class (N = how many photos, 5 = 5 or more) lets the layout share one
+   fixed footprint: the more photos there are, the narrower each one is,
+   instead of the area stacking ever taller. */
+function expandedPhotosHtml(item){
+  const n = photoCount(item);
+  const hint = n >= 1 ? `<div class="photo-enlarge-hint">Tap a photo to see it bigger</div>` : "";
+  return `<div class="expanded-photos photos-${Math.min(Math.max(n, 1), 5)}">${coverImg(item)}<div class="expanded-contents">${contentsImg(item)}</div>${extraImgs(item)}</div>${hint}`;
+}
+/* ---- Click to enlarge a photo (Dec 2026) ----
+   Tapping any photo on an opened book shows it bigger in an overlay.
+   Click the overlay, the X, or press Escape to close. The overlay is a
+   separate element on the body, so it never touches the Save/Close
+   buttons or the edit form. */
+let lightboxEl = null;
+function openLightbox(url){
+  if (!url) return;
+  closeLightbox();
+  lightboxEl = document.createElement("div");
+  lightboxEl.className = "photo-lightbox";
+  lightboxEl.innerHTML = `<img src="${escapeHtml(url)}" alt="Enlarged photo"><button type="button" class="photo-lightbox-close" aria-label="Close">✕</button>`;
+  lightboxEl.addEventListener("click", (e) => { if (e.target === lightboxEl || e.target.classList.contains("photo-lightbox-close")) closeLightbox(); });
+  document.body.appendChild(lightboxEl);
+}
+function closeLightbox(){
+  if (lightboxEl) { lightboxEl.remove(); lightboxEl = null; }
+}
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeLightbox(); });
+document.addEventListener("click", (e) => {
+  const img = e.target && e.target.closest ? e.target.closest(".expanded-photos img") : null;
+  if (img && img.src) openLightbox(img.dataset.full || img.src);
+});
 /* Cap photo sizes on wide (desktop) screens; phones keep full-width photos */
 (function(){
   const st = document.createElement("style");
@@ -687,7 +732,7 @@ function createFeaturedCard(item, index) {
     panel.innerHTML = `
       <h2>${escapeHtml(title)}</h2>
       <div class="${priceClassFor(item, "price panel-price")}">${price}</div>
-      <div class="expanded-photos">${coverImg(item)}<div class="expanded-contents">${contentsImg(item)}</div></div>
+      ${expandedPhotosHtml(item)}
       <p>${escapeHtml(displayBody(body))}</p>
       <div class="stock-right">Stock: ${escapeHtml(stock)}</div>
       <div class="owner-edit-slot"></div>
@@ -762,7 +807,7 @@ function renderExpandedList() {
     div.innerHTML = `
       <h2>${escapeHtml(title)}</h2>
       <div class="${priceClassFor(item, "price panel-price")}">${price}</div>
-      <div class="expanded-photos">${coverImg(item)}<div class="expanded-contents">${contentsImg(item)}</div></div>
+      ${expandedPhotosHtml(item)}
       <p>${escapeHtml(displayBody(body))}</p>
       
       <div class="stock-right">Stock: ${escapeHtml(stock)}</div>
@@ -858,7 +903,7 @@ function renderAllProducts(products) {
         panel.innerHTML = `
           <h2>${escapeHtml(title)}</h2>
           <div class="${priceClassFor(p, "price panel-price")}">${price}</div>
-          <div class="expanded-photos">${coverImg(p)}<div class="expanded-contents">${contentsImg(p)}</div></div>
+          ${expandedPhotosHtml(p)}
           <p>${escapeHtml(displayBody(body))}</p>
           
           <div class="stock-right">Stock: ${escapeHtml(stock)}</div>
@@ -1041,20 +1086,36 @@ window.addEventListener("storage", (e) => {
      in "My edit list" in this browser only. Nothing on the live shop
      changes until the list is sent to Muse (copy it from the list and
      paste it into chat) and applied via GitHub.
-   - Photos can only be uploaded and fully reordered in My Products — the
-     shop only knows the cover and contents photos, so in the shop the only
-     photo change is swapping those two. The My Products button opens the
-     book's own My Products page in a popup, already filtered to just this
-     book (?search=PR...). One click on the book's title in the popup opens
-     its edit page. The direct edit page can't be linked straight from the
-     shop — its address uses two long Trade Me numbers, not the PR code,
-     and those numbers are not in the shop data. (The
+   - Photos can only be uploaded in My Products — the shop cannot upload
+     a new photo and cannot read My Products itself. Adding a brand-new
+     photo to a book is a Muse step: Malcolm opens the book in My Products
+     (see below), says which photo to add, Muse reads that photo's URL
+     from the My Products page and appends it to the book's `extra` array
+     in photos.json, and the shop then shows it after the contents page.
+     The edit form's photo picker only works with the photos the shop
+     already knows for that book — its cover, its contents page, and any
+     extras already in `extra`. It lets Malcolm pick which of those is
+     the cover, which is the contents page, and which extras to show (and
+     their order). A book with only cover + contents and no extras gets
+     the old "Swap the two photos" tick box instead; picking cover /
+     contents in the picker covers swapping. The My Products button opens
+     the book's own My Products page in a popup, already filtered to just
+     this book (?search=PR...). One click on the book's title in the popup
+     opens its edit page. The button is also inside the edit form, so it
+     can be opened without leaving edit mode — the popup is a new window
+     and the form, with everything typed so far, is still there when he
+     comes back to the shop tab. The direct edit page can't be linked straight
+     from the shop — its address uses two long Trade Me numbers, not the
+     PR code, and those numbers are not in the shop data. (The
      trademe.co.nz/a/my-products address is a dead end — past browser work
      found it returns "page not found" and reached My Products through
      sell.trademe.co.nz instead.)
-   - Pushing a price back to Trade Me is a separate, per-edit choice: tick
-     "Also push this price back to Trade Me" on an edit and it is flagged
-     in the list, but it is only done when Malcolm says so in chat. */
+   - Applying the whole listing back to My Products is a separate,
+     per-edit choice: tick "Apply this to My Products too" on an edit and
+     the whole edited listing (title, price, description and photo
+     choices) is flagged to go back to My Products — reordering/choosing
+     the photos there is a step Muse does in My Products when applying the
+     list — but it is only done when Malcolm says so in chat. */
 const OWNER_KEY = "re-collectibles-owner";
 const EDIT_QUEUE_KEY = "re-collectibles-edit-queue";
 /* Owner code (Dec 2026): typing this code in the header code box turns
@@ -1214,6 +1275,33 @@ function saveEditProposal(item, fields) {
     pushToTradeMe: !!fields.pushToTradeMe,
     at: new Date().toISOString()
   };
+  /* Photo picker picks (only when the edit form showed the picker): the
+     chosen cover / contents / extra photos. The "before" values come from
+     the live photos.json entry, so re-editing in test view never loses
+     what the shop actually shows now. The picker replaces the swap tick
+     box, so a picker save clears swapPhotos. */
+  const rawPh = PHOTOS[pr] || PHOTOS[item.sku] || null;
+  if (fields.cover !== undefined) {
+    if (!fields.cover) return { ok: false, error: "Pick a cover photo." };
+    const pickedExtra = (Array.isArray(fields.extra) ? fields.extra : []).filter((u) => u && u !== fields.cover && u !== fields.contents);
+    entry.cover = fields.cover;
+    entry.contents = fields.contents ? fields.contents : null;
+    entry.extra = [...new Set(pickedExtra)];
+    const hadPicker = existing && existing.cover !== undefined;
+    entry.oldCover = hadPicker ? existing.oldCover : (rawPh ? (rawPh.cover || null) : null);
+    entry.oldContents = hadPicker ? existing.oldContents : (rawPh ? (rawPh.contents || null) : null);
+    entry.oldExtra = hadPicker ? existing.oldExtra : (rawPh && Array.isArray(rawPh.extra) ? rawPh.extra.slice() : []);
+    entry.swapPhotos = false;
+  } else if (existing && existing.cover !== undefined) {
+    /* Re-saved without the picker (no photos array this time): keep the
+       earlier photo picks instead of silently dropping them. */
+    entry.cover = existing.cover;
+    entry.contents = existing.contents;
+    entry.extra = existing.extra;
+    entry.oldCover = existing.oldCover;
+    entry.oldContents = existing.oldContents;
+    entry.oldExtra = existing.oldExtra;
+  }
   const at = q.findIndex((e) => e.pr === pr);
   if (at === -1) q.push(entry);
   else q[at] = entry;
@@ -1222,6 +1310,27 @@ function saveEditProposal(item, fields) {
 }
 function removeEditQueueEntry(pr) {
   saveEditQueue(loadEditQueue().filter((e) => e.pr !== pr));
+}
+/* Photo changes in one queued edit, as plain lines (only what actually
+   changed). Used by the copied list and the list panel so Malcolm can
+   see the photo picks before sending the list. */
+function photoChangesText(e){
+  const lines = [];
+  if (e.swapPhotos) lines.push("Photos: swap cover and contents");
+  if (e.cover !== undefined) {
+    if (e.cover !== e.oldCover) lines.push("Photos: cover changed");
+    if ((e.contents || null) !== (e.oldContents || null)) lines.push(e.contents ? "Photos: contents page changed" : "Photos: contents page removed");
+    const oldExtra = Array.isArray(e.oldExtra) ? e.oldExtra : [];
+    const newExtra = Array.isArray(e.extra) ? e.extra : [];
+    if (JSON.stringify(newExtra) !== JSON.stringify(oldExtra)) {
+      const added = newExtra.filter((u) => oldExtra.indexOf(u) === -1);
+      const removed = oldExtra.filter((u) => newExtra.indexOf(u) === -1);
+      if (added.length && !removed.length) lines.push("Photos: " + added.length + " extra photo" + (added.length === 1 ? "" : "s") + " added");
+      else if (removed.length && !added.length) lines.push("Photos: " + removed.length + " extra photo" + (removed.length === 1 ? "" : "s") + " removed");
+      else lines.push("Photos: extra photos changed (" + newExtra.length + " now)");
+    }
+  }
+  return lines;
 }
 function editQueueText() {
   const q = loadEditQueue();
@@ -1232,8 +1341,8 @@ function editQueueText() {
     if (e.price !== e.oldPrice) lines.push("  Price: $" + Number(e.oldPrice).toFixed(2) + " → $" + Number(e.price).toFixed(2));
     if (e.body !== e.oldBody) lines.push("  Description: changed (new text below)");
     if (e.body !== e.oldBody) lines.push("  New description: " + e.body);
-    if (e.swapPhotos) lines.push("  Photos: swap cover and contents");
-    lines.push("  Push back to Trade Me: " + (e.pushToTradeMe ? "yes" : "no"));
+    photoChangesText(e).forEach((l) => lines.push("  " + l));
+    lines.push("  Apply to My Products: " + (e.pushToTradeMe ? "yes — whole listing, including photos (Muse reorders/chooses the photos in My Products when applying this)" : "no"));
     return lines.join("\n");
   }).join("\n\n");
 }
@@ -1290,16 +1399,61 @@ function attachOwnerEdit(panelEl, item) {
   hint.textContent = "Edits save to your edit list — they are not live until applied. Photos are uploaded and swapped in My Products.";
   slot.appendChild(hint);
 }
+/* Photos the picker can offer (Dec 2026): only the ones the shop already
+   knows for this book — its cover, its contents page, and any extras
+   already in `extra` — in display order (cover, contents, then extras).
+   A brand-new photo is added by Muse, not by the picker. */
+function pickerCandidates(rawPh){
+  if (!rawPh) return [];
+  const out = [];
+  [rawPh.cover, rawPh.contents].concat(Array.isArray(rawPh.extra) ? rawPh.extra : []).forEach((u) => {
+    if (u && out.indexOf(u) === -1) out.push(u);
+  });
+  return out;
+}
 function showEditForm(slot, item, pr) {
-  const ph = photoFor(item);
+  const rawPh = PHOTOS[pr] || PHOTOS[item.sku] || null;
+  const ph = photoFor(item); // preview-aware: the photos as they show now
   const canSwap = !!(ph && ph.cover && ph.contents);
+  const candidates = pickerCandidates(rawPh);
+  /* The picker replaces the swap tick box once a book has extras — with
+     more than two photos to choose among, picking cover/contents
+     directly covers swapping. */
+  const hasPicker = !!(rawPh && Array.isArray(rawPh.extra) && rawPh.extra.length > 0);
+  const curCover = ph ? ph.cover : null;
+  const curContents = ph ? ph.contents : null;
+  const curExtra = ph && Array.isArray(ph.extra) ? ph.extra : [];
+  const pickerHtml = hasPicker ? `
+    <div class="owner-photo-picker">
+      <div class="owner-picker-title">Photos — pick the cover, the contents page, and any extras to show</div>
+      <div class="owner-picker-arrange">Use ↑ ↓ on a photo to move it — the order here is the order the photos show on the book.</div>
+      <div class="owner-picker-grid">
+        ${candidates.map((u, i) => `
+        <div class="owner-picker-photo">
+          <img src="${escapeHtml(thumbUrl(u))}" data-full="${escapeHtml(u)}" alt="Photo ${i + 1}" loading="lazy" onerror="this.onerror=null;this.src=this.dataset.full;">
+          <div class="owner-picker-pick">
+            <label><input type="radio" name="pick-cover" value="${escapeHtml(u)}"${u === curCover ? " checked" : ""}> Cover</label>
+            <label><input type="radio" name="pick-contents" value="${escapeHtml(u)}"${u === curContents ? " checked" : ""}> Contents</label>
+            <label><input type="checkbox" class="pick-extra" value="${escapeHtml(u)}"${curExtra.indexOf(u) !== -1 ? " checked" : ""}> Extra</label>
+          </div>
+          <div class="owner-picker-order">
+            <button type="button" class="owner-picker-up" aria-label="Move photo up">↑</button>
+            <button type="button" class="owner-picker-down" aria-label="Move photo down">↓</button>
+          </div>
+        </div>`).join("")}
+      </div>
+      <label class="owner-picker-none"><input type="radio" name="pick-contents" value=""${!curContents ? " checked" : ""}> No contents page</label>
+    </div>` : ``;
   slot.innerHTML = `
     <div class="owner-edit-form">
       <label>Title<input type="text" class="owner-field-title" value="${escapeHtml(item.title || "")}"></label>
       <label>Price ($) <input type="number" class="owner-field-price" min="0.01" step="0.01" value="${escapeHtml(Number(item.start_price || 0).toFixed(2))}"></label>
       <label>Description<textarea class="owner-field-body" rows="8">${escapeHtml(item.body || "")}</textarea></label>
-      ${canSwap ? `<label class="owner-check"><input type="checkbox" class="owner-field-swap"> Swap the two photos (contents page becomes the cover)</label>` : ``}
-      <label class="owner-check"><input type="checkbox" class="owner-field-push"> Also push this price back to Trade Me (My Products) — a separate step, only done when you ask</label>
+      ${hasPicker ? pickerHtml : (canSwap ? `<label class="owner-check"><input type="checkbox" class="owner-field-swap"> Swap the two photos (contents page becomes the cover)</label>` : ``)}
+      <label class="owner-check"><input type="checkbox" class="owner-field-push"> Apply this to My Products too</label>
+      <div class="owner-push-note">Applies the whole edited listing back to My Products (title, price, description and photo choices) — only done when you ask.</div>
+      <button type="button" class="owner-form-myproducts-btn">Open in My Products ↗</button>
+      <div class="owner-form-myproducts-note"></div>
       <div class="owner-form-error" role="alert"></div>
       <button type="button" class="owner-save-btn">Save to my edit list</button>
       <button type="button" class="owner-cancel-btn">Cancel</button>
@@ -1309,13 +1463,32 @@ function showEditForm(slot, item, pr) {
     slot.innerHTML = "";
     attachOwnerEdit(slot.closest(".product, .catalogue-expanded-panel, .expanded-card") || slot.parentElement, item);
   });
+  /* My Products from inside the edit form: the popup opens in a new
+     window, so the shop tab — and this form, with everything typed so
+     far — is still here when he comes back. */
+  slot.querySelector(".owner-form-myproducts-btn").addEventListener("click", () => {
+    openMyProducts(pr, slot.querySelector(".owner-form-myproducts-note"));
+  });
+  slot.querySelectorAll(".owner-picker-up").forEach((btn) => btn.addEventListener("click", () => {
+    const row = btn.closest(".owner-picker-photo");
+    if (row && row.previousElementSibling) row.parentNode.insertBefore(row, row.previousElementSibling);
+  }));
+  slot.querySelectorAll(".owner-picker-down").forEach((btn) => btn.addEventListener("click", () => {
+    const row = btn.closest(".owner-picker-photo");
+    if (row && row.nextElementSibling) row.parentNode.insertBefore(row.nextElementSibling, row);
+  }));
   slot.querySelector(".owner-save-btn").addEventListener("click", () => {
+    const pickCoverEl = hasPicker ? slot.querySelector('input[name="pick-cover"]:checked') : null;
+    const pickContentsEl = hasPicker ? slot.querySelector('input[name="pick-contents"]:checked') : null;
     const result = saveEditProposal(item, {
       title: slot.querySelector(".owner-field-title").value,
       price: slot.querySelector(".owner-field-price").value,
       body: slot.querySelector(".owner-field-body").value,
-      swapPhotos: canSwap && slot.querySelector(".owner-field-swap").checked,
-      pushToTradeMe: slot.querySelector(".owner-field-push").checked
+      swapPhotos: !hasPicker && canSwap && slot.querySelector(".owner-field-swap").checked,
+      pushToTradeMe: slot.querySelector(".owner-field-push").checked,
+      cover: hasPicker ? (pickCoverEl ? pickCoverEl.value : null) : undefined,
+      contents: hasPicker ? (pickContentsEl ? pickContentsEl.value : null) : undefined,
+      extra: hasPicker ? [...slot.querySelectorAll(".owner-picker-photo .pick-extra:checked")].map((el) => el.value) : undefined
     });
     if (!result.ok) {
       errEl.textContent = result.error;
@@ -1343,7 +1516,7 @@ function openEditQueuePanel() {
   wrap.id = "edit-queue-panel";
   wrap.className = "edit-queue-panel";
   let html = `<h2>My edit list (${q.length})</h2>
-    <p class="edit-queue-note">Saved in this browser only. Nothing here is live yet — copy the list and send it to Muse, and the shop is updated from it. Prices are only pushed back to Trade Me for the ones marked yes, and only when you say so.</p>`;
+    <p class="edit-queue-note">Saved in this browser only. Nothing here is live yet — copy the list and send it to Muse, and the shop is updated from it. Edits marked “Apply to My Products: yes” are applied back to My Products as a whole listing (title, price, description and photos) — only when you say so.</p>`;
   if (!q.length) {
     html += `<p>No edits queued yet. Turn on “Shop owner” in the footer, open a book and tap “Edit this book”.</p>`;
   }
@@ -1352,8 +1525,8 @@ function openEditQueuePanel() {
     if (e.title !== e.oldTitle) changes.push("Title: “" + escapeHtml(e.oldTitle) + "” → “" + escapeHtml(e.title) + "”");
     if (e.price !== e.oldPrice) changes.push("Price: $" + Number(e.oldPrice).toFixed(2) + " → <span class=\"price-edited\">$" + Number(e.price).toFixed(2) + "</span>");
     if (e.body !== e.oldBody) changes.push("Description: changed");
-    if (e.swapPhotos) changes.push("Photos: swap cover and contents");
-    changes.push("Push back to Trade Me: " + (e.pushToTradeMe ? "yes" : "no"));
+    photoChangesText(e).forEach((l) => changes.push(l));
+    changes.push("Apply to My Products: " + (e.pushToTradeMe ? "yes" : "no"));
     html += `<div class="edit-queue-item"><strong>${escapeHtml(e.pr)}</strong> — ${escapeHtml(e.title)}<br><span>${changes.join("<br>")}</span><br><button type="button" class="edit-queue-remove" data-pr="${escapeHtml(e.pr)}">Remove</button></div>`;
   });
   html += `<button type="button" class="owner-test-btn">${isPreviewMode() ? "Stop testing — back to the live shop" : "Test my edits on the shop"}</button>

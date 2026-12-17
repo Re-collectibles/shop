@@ -14,6 +14,36 @@ function coverImg(item){ const ph = photoFor(item); if(!ph || !ph.cover) return 
 
 function coverFullImg(item){ const ph = photoFor(item); if(!ph || !ph.cover) return ""; return `<img class="shop-cover" src="${ph.cover}" alt="${escapeHtml(item.title)} cover" loading="lazy">`; }
 function contentsImg(item){ const ph = photoFor(item); if(!ph || !ph.contents) return ""; return `<img class="shop-contents" src="${ph.contents}" alt="Contents page" loading="lazy" style="width:100%;border-radius:6px;">`; }
+/* Extra photos (Dec 2026): the `extra` URLs from photos.json, shown after
+   the contents page on an opened book, same size cap as the contents. */
+function extraImgs(item){ const ph = photoFor(item); if(!ph || !Array.isArray(ph.extra) || !ph.extra.length) return ""; return ph.extra.filter(Boolean).map((u) => `<img class="shop-extra" src="${escapeHtml(u)}" alt="Extra photo" loading="lazy" style="width:100%;border-radius:6px;">`).join(""); }
+function photoCount(item){ const ph = photoFor(item); if(!ph) return 0; let n = 0; if(ph.cover) n++; if(ph.contents) n++; if(Array.isArray(ph.extra)) n += ph.extra.filter(Boolean).length; return n; }
+function expandedPhotosHtml(item){
+  const n = photoCount(item);
+  const hint = n >= 1 ? `<div class="photo-enlarge-hint">Tap a photo to see it bigger</div>` : "";
+  return `<div class="expanded-photos photos-${Math.min(Math.max(n, 1), 5)}">${coverFullImg(item)}<div class="expanded-contents">${contentsImg(item)}</div>${extraImgs(item)}</div>${hint}`;
+}
+/* ---- Click to enlarge a photo (Dec 2026) ----
+   Tapping any photo on an opened book shows it bigger in an overlay.
+   Click the overlay, the X, or press Escape to close. */
+let lightboxEl = null;
+function openLightbox(url){
+  if (!url) return;
+  closeLightbox();
+  lightboxEl = document.createElement("div");
+  lightboxEl.className = "photo-lightbox";
+  lightboxEl.innerHTML = `<img src="${escapeHtml(url)}" alt="Enlarged photo"><button type="button" class="photo-lightbox-close" aria-label="Close">✕</button>`;
+  lightboxEl.addEventListener("click", (e) => { if (e.target === lightboxEl || e.target.classList.contains("photo-lightbox-close")) closeLightbox(); });
+  document.body.appendChild(lightboxEl);
+}
+function closeLightbox(){
+  if (lightboxEl) { lightboxEl.remove(); lightboxEl = null; }
+}
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeLightbox(); });
+document.addEventListener("click", (e) => {
+  const img = e.target && e.target.closest ? e.target.closest(".expanded-photos img") : null;
+  if (img && img.src) openLightbox(img.dataset.full || img.src);
+});
 function stockText(item){ if (item.stock_amount === undefined || item.stock_amount === null) return "N/A"; const n = parseFloat(item.stock_amount); return isNaN(n) ? "N/A" : String(Math.round(n)); }
 
 function escapeHtml(str) {
@@ -139,7 +169,7 @@ function renderSaved(allData) {
       panel.innerHTML = `
         <h2>${escapeHtml(item.title)}</h2>
         <div class="price panel-price">${priceHtml(item)}</div>
-        <div class="expanded-photos">${coverFullImg(item)}<div class="expanded-contents">${contentsImg(item)}</div></div>
+        ${expandedPhotosHtml(item)}
         <p>${escapeHtml(item.body || "No description available.")}</p>
         <div class="stock-right">Stock: ${escapeHtml(stockText(item))}</div>
         <button class="close-btn close-btn-bottom" style="display:block;width:100%;padding:14px;font-size:18px;margin-top:16px;">\u2715 Close</button>
