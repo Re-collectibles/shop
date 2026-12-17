@@ -81,7 +81,7 @@ a:hover {
 .top-header {
   background: var(--ink);
   color: var(--cream);
-  padding: 28px 40px 0;
+  padding: 20px 40px 0;
   position: relative;
   overflow: hidden;
 }
@@ -104,7 +104,7 @@ a:hover {
   z-index: 1;
   max-width: 1760px;
   margin: 0 auto;
-  padding-bottom: 24px;
+  padding-bottom: 10px;
 }
 
 .header-flag-title {
@@ -239,7 +239,7 @@ a:hover {
 
 .header-rule {
   text-align: center;
-  padding: 6px 0 0;
+  padding: 2px 0 0;
   position: relative;
   z-index: 1;
   max-width: 1760px;
@@ -247,7 +247,7 @@ a:hover {
 }
 
 .rule-ornament {
-  font-size: 22px;
+  font-size: 16px;
   color: var(--gold);
   line-height: 1;
   display: block;
@@ -737,7 +737,7 @@ a:hover {
 }
 .featured { gap: 10px; margin-bottom: 10px; transition: gap 0.4s ease, margin-bottom 0.4s ease; }
 .featured .product { padding: 12px 12px 46px; animation: featuredFadeIn 0.45s ease both; transition: transform 0.2s ease, box-shadow 0.2s ease, padding 0.4s ease, min-height 0.4s ease, opacity 0.4s ease; }
-.featured .product img { width: 100%; height: 160px; object-fit: cover; transition: height 0.4s ease, opacity 0.4s ease; }
+.featured .product img { width: 100%; height: 150px; object-fit: cover; transition: height 0.4s ease, opacity 0.4s ease; }
 .featured .product h2 { transition: font-size 0.4s ease, opacity 0.4s ease; }
 .featured .product p { transition: font-size 0.4s ease, opacity 0.4s ease; }
 .search-wrapper { margin-bottom: 12px; }
