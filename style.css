@@ -430,9 +430,10 @@ a:hover {
 
 .truncated {
   font-size: 13.5px;
-  line-height: 1.5;
+  line-height: 1.4;
   color: #000;
   font-weight: 500;
+  font-style: normal;
   display: -webkit-box;
   -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
@@ -442,9 +443,10 @@ a:hover {
 
 .product p {
   font-size: 14px;
-  line-height: 1.6;
+  line-height: 1.4;
   color: #000;
   font-weight: 500;
+  font-style: normal;
   margin: 0 0 8px;
   white-space: pre-line;
 }
@@ -598,8 +600,10 @@ a:hover {
 
 .catalogue-expanded-panel p {
   font-size: 17px;
-  line-height: 1.6;
-  color: var(--ink);
+  line-height: 1.4;
+  color: #000;
+  font-weight: 500;
+  font-style: normal;
   white-space: pre-line;
 }
 
