@@ -37,12 +37,21 @@ function formatPrice(num) {
 const DISCOUNT_CODE = "THANKS10";
 const DISCOUNT_RATE = 0.10;
 const DISCOUNT_KEY = "re-collectibles-discount";
+/* The THANKS10 Christmas discount runs for three weeks from 18 Dec 2026
+   and stops working after 8 Jan 2027 — same expiry as the main shop page. */
+const DISCOUNT_EXPIRES = "2027-01-08";
+function isDiscountExpired() {
+  const t = new Date();
+  const today = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
+  return today > DISCOUNT_EXPIRES;
+}
 function discountedPrice(num) {
   const n = Number(num);
   if (!isFinite(n) || n <= 0) return null;
   return Math.round(n * (1 - DISCOUNT_RATE) * 100) / 100;
 }
 function isDiscountActive() {
+  if (isDiscountExpired()) return false;
   try { return localStorage.getItem(DISCOUNT_KEY) === "1"; } catch (e) { return false; }
 }
 /* Price HTML: full price plus a discounted price (struck-through original

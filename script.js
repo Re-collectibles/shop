@@ -153,12 +153,23 @@ function formatPrice(num) {
 const DISCOUNT_CODE = "THANKS10";
 const DISCOUNT_RATE = 0.10;
 const DISCOUNT_KEY = "re-collectibles-discount";
+/* The THANKS10 Christmas discount runs for three weeks from 18 Dec 2026
+   and stops working after 8 Jan 2027 (Malcolm, 2026-12-18: "valid for the
+   next three weeks"). After that date the code is refused and any browser
+   that had it on goes back to full prices. */
+const DISCOUNT_EXPIRES = "2027-01-08";
+function isDiscountExpired() {
+  const t = new Date();
+  const today = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
+  return today > DISCOUNT_EXPIRES;
+}
 function discountedPrice(num) {
   const n = Number(num);
   if (!isFinite(n) || n <= 0) return null;
   return Math.round(n * (1 - DISCOUNT_RATE) * 100) / 100;
 }
 function isDiscountActive() {
+  if (isDiscountExpired()) return false;
   try { return localStorage.getItem(DISCOUNT_KEY) === "1"; } catch (e) { return false; }
 }
 function setDiscountActive(on) {
@@ -1450,10 +1461,15 @@ function updateOwnerUI() {
         codeInput.value = "";
         codeInput.placeholder = "Owner mode on";
       } else if (code.toUpperCase() === DISCOUNT_CODE) {
-        const turningOn = !isDiscountActive();
-        setDiscountActive(turningOn);
-        codeInput.value = "";
-        codeInput.placeholder = turningOn ? "10% off applied" : "Discount removed";
+        if (isDiscountExpired()) {
+          codeInput.value = "";
+          codeInput.placeholder = "Code expired";
+        } else {
+          const turningOn = !isDiscountActive();
+          setDiscountActive(turningOn);
+          codeInput.value = "";
+          codeInput.placeholder = turningOn ? "10% off applied" : "Discount removed";
+        }
       } else {
         codeInput.value = "";
         codeInput.placeholder = "Code not recognised";
