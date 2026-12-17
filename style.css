@@ -396,6 +396,11 @@ a:hover {
 .featured-main #featured-list {
   margin-bottom: 0;
 }
+/* Featured caption sits directly under the search bar inside .featured-main,
+   so it takes no extra margin — the column gap spaces it (Dec 2026). */
+.featured-main > .section-header {
+  margin: 0;
+}
 .featured-main .search-wrapper {
   margin: 0 auto;
   width: 100%;

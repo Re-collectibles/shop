@@ -95,31 +95,31 @@
   
   <!-- Featured Section -->
   <section class="featured-section">
-    <div class="section-header">
-      <div class="section-rule"></div>
-      <h2 class="section-title">
-        <span class="section-title-deco">✦</span>
-        Featured Listings
-        <span class="section-title-deco">✦</span>
-      </h2>
-      <div class="section-rule"></div>
-    </div>
     <div id="featured-wrapper">
       <div class="featured-top">
         <div class="featured-main">
-          <!-- Search: above the featured listings, so it is visible as soon as
-             the page opens (Dec 2026) -->
-        <div class="search-wrapper">
-          <div class="search-inner">
-            <span class="search-icon">🔍</span>
-            <input type="text" id="search" placeholder="Search the catalogue…" autocomplete="off">
-            <button id="clear-search" aria-label="Clear search">✕</button>
+          <!-- Search: first, so it is visible as soon as the page opens (Dec 2026) -->
+          <div class="search-wrapper">
+            <div class="search-inner">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="search" placeholder="Search the catalogue…" autocomplete="off">
+              <button id="clear-search" aria-label="Clear search">✕</button>
+            </div>
+            <div id="search-count" class="search-count"></div>
           </div>
-          <div id="search-count" class="search-count"></div>
-        </div>
-        <div id="featured-list" class="featured"></div>
-        <!-- Catalogue: starts under the featured books, full width -->
-        <div class="catalogue-block" id="catalogue-block">
+          <!-- Featured caption: under the search bar (Dec 2026) -->
+          <div class="section-header">
+            <div class="section-rule"></div>
+            <h2 class="section-title">
+              <span class="section-title-deco">✦</span>
+              Featured Listings
+              <span class="section-title-deco">✦</span>
+            </h2>
+            <div class="section-rule"></div>
+          </div>
+          <div id="featured-list" class="featured"></div>
+          <!-- Catalogue: starts under the featured books, full width -->
+          <div class="catalogue-block" id="catalogue-block">
             <div class="section-header">
               <div class="section-rule"></div>
               <h2 class="section-title">
