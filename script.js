@@ -132,6 +132,14 @@ function truncateText(text, length = 220) {
   return text.length > length ? text.slice(0, length) + "…" : text;
 }
 
+/* Display body (Dec 2026): collapse blank lines so a description reads as
+   tight consecutive lines instead of widely spaced facts. Only used when
+   rendering the description for display; the stored body (edit form and
+   subject matching) is untouched. */
+function displayBody(body) {
+  return (body || "").replace(/\r\n/g, "\n").replace(/\n[ \t]*\n+/g, "\n").trim();
+}
+
 function formatPrice(num) {
   if (num === null || num === undefined || isNaN(num)) return "N/A";
   return `$${Number(num).toFixed(2)}`;
@@ -595,7 +603,7 @@ function createFeaturedCard(item, index) {
   div.style.animationDelay = `${index * 60}ms`;
 
   const title = item.title || "Untitled";
-  const truncated = truncateText(item.body || "", 220);
+  const truncated = truncateText(displayBody(item.body || ""), 220);
   const body = item.body || "No description available.";
   const price = formatPrice(item.start_price);
   let stock = "N/A";
@@ -629,7 +637,7 @@ function createFeaturedCard(item, index) {
       <h2>${escapeHtml(title)}</h2>
       <div class="${priceClassFor(item, "price panel-price")}">${price}</div>
       <div class="expanded-photos">${coverImg(item)}<div class="expanded-contents">${contentsImg(item)}</div></div>
-      <p>${escapeHtml(body)}</p>
+      <p>${escapeHtml(displayBody(body))}</p>
       <div class="stock-right">Stock: ${escapeHtml(stock)}</div>
       <div class="owner-edit-slot"></div>
     `;
@@ -704,7 +712,7 @@ function renderExpandedList() {
       <h2>${escapeHtml(title)}</h2>
       <div class="${priceClassFor(item, "price panel-price")}">${price}</div>
       <div class="expanded-photos">${coverImg(item)}<div class="expanded-contents">${contentsImg(item)}</div></div>
-      <p>${escapeHtml(body)}</p>
+      <p>${escapeHtml(displayBody(body))}</p>
       
       <div class="stock-right">Stock: ${escapeHtml(stock)}</div>
       <div class="owner-edit-slot"></div>
@@ -800,7 +808,7 @@ function renderAllProducts(products) {
           <h2>${escapeHtml(title)}</h2>
           <div class="${priceClassFor(p, "price panel-price")}">${price}</div>
           <div class="expanded-photos">${coverImg(p)}<div class="expanded-contents">${contentsImg(p)}</div></div>
-          <p>${escapeHtml(body)}</p>
+          <p>${escapeHtml(displayBody(body))}</p>
           
           <div class="stock-right">Stock: ${escapeHtml(stock)}</div>
           <div class="owner-edit-slot"></div>
