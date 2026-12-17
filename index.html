@@ -60,10 +60,6 @@
       </div>
       <div class="header-divider"></div>
       <div class="header-right">
-        <div class="owner-code-box">
-          <input type="password" id="owner-code-input" placeholder="Discount code" aria-label="Code" autocomplete="off">
-          <button type="button" id="owner-code-btn">Go</button>
-        </div>
         <div class="header-info-row">
           <span class="info-icon">✉</span>
           <span>Enquiries &amp; photos: <a href="mailto:malcparknz@gmail.com">malcparknz@gmail.com</a></span>
@@ -72,10 +68,10 @@
           <span class="info-icon">📦</span>
           <span>Shipping to be calculated</span>
         </div>
-        <div class="header-info-row stock-row">
-          <span class="info-icon">📚</span>
-          <span id="total-stock">Loading catalogue…</span>
-        </div>
+      </div>
+      <div class="owner-code-box">
+        <input type="password" id="owner-code-input" placeholder="Discount code" aria-label="Code" autocomplete="off">
+        <button type="button" id="owner-code-btn">Go</button>
       </div>
     </div>
     <div class="header-rule">
@@ -111,18 +107,19 @@
     <div id="featured-wrapper">
       <div class="featured-top">
         <div class="featured-main">
-          <div id="featured-list" class="featured"></div>
-          <!-- Search: under the featured listings, above the catalogue -->
-          <div class="search-wrapper">
-            <div class="search-inner">
-              <span class="search-icon">🔍</span>
-              <input type="text" id="search" placeholder="Search the catalogue…" autocomplete="off">
-              <button id="clear-search" aria-label="Clear search">✕</button>
-            </div>
-            <div id="search-count" class="search-count"></div>
+          <!-- Search: above the featured listings, so it is visible as soon as
+             the page opens (Dec 2026) -->
+        <div class="search-wrapper">
+          <div class="search-inner">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="search" placeholder="Search the catalogue…" autocomplete="off">
+            <button id="clear-search" aria-label="Clear search">✕</button>
           </div>
-          <!-- Catalogue: starts right under the search, full width -->
-          <div class="catalogue-block" id="catalogue-block">
+          <div id="search-count" class="search-count"></div>
+        </div>
+        <div id="featured-list" class="featured"></div>
+        <!-- Catalogue: starts under the featured books, full width -->
+        <div class="catalogue-block" id="catalogue-block">
             <div class="section-header">
               <div class="section-rule"></div>
               <h2 class="section-title">
