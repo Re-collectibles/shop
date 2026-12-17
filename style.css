@@ -569,7 +569,7 @@ a:hover {
 }
 
 /* ---- Loading / empty states ---- */
-#product-list p,
+#product-list > p,
 .no-results {
   text-align: center;
   font-style: italic;
