@@ -1366,17 +1366,44 @@ function fallbackCopy(t) {
   } catch (e) {}
 }
 function openMyProducts(pr, statusEl) {
-  /* Open the book's My Products list in a popup. Trade Me ignores the
-     ?search=PR... part of the link, so the popup lands on whatever My
-     Products last showed — it does NOT filter to this book. The PR code
-     is copied to the clipboard, so pasting it into the My Products search
-     box finds the one book. The real fix is the PR -> edit-URL map
-     (myproducts-edit-map.txt): once it covers the whole catalogue, this
-     can open the book's own edit page directly and no search is needed. */
+  /* Open the book's My Products list in a popup, and show the book's PR
+     code in a copy block so it can be pasted into the My Products search
+     box. Trade Me ignores the ?search=PR... part of the link, so the
+     popup lands on whatever My Products last showed — it does NOT filter
+     to this book, and the shop page cannot type into My Products (a
+     different website). The shop already knows every shown book's PR code
+     — it is in the shop data — so no map is needed for this. The PR ->
+     edit-URL map (myproducts-edit-map.txt) is only needed for the day the
+     button opens the book's own edit page directly, with no search. */
   copyText(pr || "");
   const url = MY_PRODUCTS_URL + "?search=" + encodeURIComponent(pr || "");
   window.open(url, "myproducts-" + (pr || "book"), "width=1100,height=800,resizable=yes,scrollbars=yes");
-  if (statusEl) statusEl.textContent = "My Products opened in a popup — it shows the last page you had open. Paste the copied " + (pr || "") + " into the My Products search box to find this book, then click its title to open the edit page.";
+  if (!statusEl) return;
+  statusEl.textContent = "";
+  const msg = document.createElement("div");
+  msg.textContent = "My Products opened in a popup — it shows the last page you had open. Paste the code " + (pr || "") + " into the My Products search box to find this book, then click its title to open the edit page.";
+  statusEl.appendChild(msg);
+  const row = document.createElement("div");
+  row.className = "owner-pr-copyrow";
+  const box = document.createElement("input");
+  box.type = "text";
+  box.readOnly = true;
+  box.className = "owner-pr-copybox";
+  box.value = pr || "";
+  box.setAttribute("aria-label", "Product code to paste into the My Products search");
+  box.addEventListener("click", () => box.select());
+  row.appendChild(box);
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "owner-pr-copybtn";
+  btn.textContent = "Copy";
+  btn.addEventListener("click", () => {
+    copyText(pr || "");
+    btn.textContent = "Copied ✓";
+    setTimeout(() => { btn.textContent = "Copy"; }, 1500);
+  });
+  row.appendChild(btn);
+  statusEl.appendChild(row);
 }
 function attachOwnerEdit(panelEl, item) {
   if (!isOwnerMode()) return;

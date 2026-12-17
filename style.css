@@ -1252,6 +1252,30 @@ body {
   font-size: 13px;
   color: var(--ink-light);
 }
+.owner-pr-copyrow { display: flex; gap: 8px; margin-top: 8px; }
+.owner-pr-copybox {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--gold);
+  border-radius: var(--radius);
+  background: #fffdf7;
+  color: var(--ink);
+  font-family: monospace;
+  font-size: 15px;
+  font-weight: 700;
+}
+.owner-pr-copybtn {
+  padding: 8px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--gold);
+  background: #fffdf7;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  cursor: pointer;
+}
+.owner-pr-copybtn:hover { background: var(--rust-pale); }
 .owner-edit-form label {
   display: block;
   margin-top: 10px;
