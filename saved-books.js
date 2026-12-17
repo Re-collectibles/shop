@@ -30,6 +30,32 @@ function formatPrice(num) {
   return `$${Number(num).toFixed(2)}`;
 }
 
+/* Discount code (Dec 2026): the same THANKS10 code as the main shop page.
+   The code is entered on the main shop page; it is kept in localStorage,
+   so this page picks it up too and shows discounted prices here and in
+   the enquiry email. */
+const DISCOUNT_CODE = "THANKS10";
+const DISCOUNT_RATE = 0.10;
+const DISCOUNT_KEY = "re-collectibles-discount";
+function discountedPrice(num) {
+  const n = Number(num);
+  if (!isFinite(n) || n <= 0) return null;
+  return Math.round(n * (1 - DISCOUNT_RATE) * 100) / 100;
+}
+function isDiscountActive() {
+  try { return localStorage.getItem(DISCOUNT_KEY) === "1"; } catch (e) { return false; }
+}
+/* Price HTML: full price plus a discounted price (struck-through original
+   + discounted price in green + "Discounted" tag). CSS shows one or the
+   other depending on body.discount-on. */
+function priceHtml(item) {
+  const full = Number(item.start_price) || 0;
+  const fullStr = formatPrice(full);
+  const disc = discountedPrice(full);
+  if (disc === null) return fullStr;
+  return `<span class="price-full">${fullStr}</span><span class="price-disc"><s>${fullStr}</s> ${formatPrice(disc)} <em>Discounted</em></span>`;
+}
+
 /* ---- Favourites (same key as the main shop page) ---- */
 const FAVOURITES_KEY = "re-collectibles-favourites";
 function favouriteId(item) {
@@ -50,6 +76,10 @@ function saveFavourites(ids) {
 
 /* ---- Render the saved books ---- */
 function renderSaved(allData) {
+  /* Show discounted prices here too when the code was entered on the
+     main shop page (the discount lives in localStorage, shared across
+     pages on this site). */
+  document.body.classList.toggle("discount-on", isDiscountActive());
   const list = document.getElementById("product-list");
   const emptyMsg = document.getElementById("saved-empty");
   const countPage = document.getElementById("saved-count-page");
@@ -69,7 +99,7 @@ function renderSaved(allData) {
   if (!list) return;
   list.innerHTML = items.map((item) => {
     const id = favouriteId(item);
-    return `<div class="product"><h2>${escapeHtml(item.title)}</h2>${coverImg(item)}<div class="price">${formatPrice(item.start_price)}</div><button class="remove-btn" type="button" data-remove-id="${escapeHtml(id)}">&times; Remove from saved books</button></div>`;
+    return `<div class="product"><h2>${escapeHtml(item.title)}</h2>${coverImg(item)}<div class="price">${priceHtml(item)}</div><button class="remove-btn" type="button" data-remove-id="${escapeHtml(id)}">&times; Remove from saved books</button></div>`;
   }).join("");
   list.querySelectorAll(".remove-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -99,7 +129,7 @@ function renderSaved(allData) {
       panel.className = "catalogue-expanded-panel";
       panel.innerHTML = `
         <h2>${escapeHtml(item.title)}</h2>
-        <div class="price panel-price">${formatPrice(item.start_price)}</div>
+        <div class="price panel-price">${priceHtml(item)}</div>
         <div class="expanded-photos">${coverFullImg(item)}<div class="expanded-contents">${contentsImg(item)}</div></div>
         <p>${escapeHtml(item.body || "No description available.")}</p>
         <div class="stock-right">Stock: ${escapeHtml(stockText(item))}</div>
@@ -136,8 +166,13 @@ function renderSaved(allData) {
   } else {
     enquiry.style.display = "";
     const buildHref = (shown, extra) => {
-      const lines = shown.map((item) => "- " + (item.title || "Untitled") + " - " + formatPrice(item.start_price) + " (" + favouriteId(item) + ")");
+      const lines = shown.map((item) => {
+        const disc = isDiscountActive() ? discountedPrice(item.start_price) : null;
+        const price = disc !== null ? formatPrice(disc) + " (discounted with code THANKS10, was " + formatPrice(item.start_price) + ")" : formatPrice(item.start_price);
+        return "- " + (item.title || "Untitled") + " - " + price + " (" + favouriteId(item) + ")";
+      });
       if (extra) lines.push(extra);
+      if (isDiscountActive()) lines.push("- 10% discount applied with code THANKS10");
       const body = "Kia ora,\r\n\r\nI'm interested in the following books I saved on your website:\r\n\r\n" + lines.join("\r\n") + "\r\n\r\nCould you please let me know the postage cost for these books, or whether pickup from Whanganui is possible?\r\n\r\nThank you,\r\nName: ";
       return "mailto:malcparknz@gmail.com?subject=" + encodeURIComponent("Enquiry about saved books - postage / pickup") + "&body=" + encodeURIComponent(body);
     };

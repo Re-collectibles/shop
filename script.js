@@ -145,6 +145,47 @@ function formatPrice(num) {
   return `$${Number(num).toFixed(2)}`;
 }
 
+/* Discount code (Dec 2026): buyers type THANKS10 in the header code box
+   and every price on the shop shows 10% off in that browser. The discount
+   is a display price only — the sale itself is still by email enquiry, so
+   Malcolm honours the discounted price when he replies. The code is
+   case-insensitive; entering it again turns the discount off. */
+const DISCOUNT_CODE = "THANKS10";
+const DISCOUNT_RATE = 0.10;
+const DISCOUNT_KEY = "re-collectibles-discount";
+function discountedPrice(num) {
+  const n = Number(num);
+  if (!isFinite(n) || n <= 0) return null;
+  return Math.round(n * (1 - DISCOUNT_RATE) * 100) / 100;
+}
+function isDiscountActive() {
+  try { return localStorage.getItem(DISCOUNT_KEY) === "1"; } catch (e) { return false; }
+}
+function setDiscountActive(on) {
+  try {
+    if (on) localStorage.setItem(DISCOUNT_KEY, "1");
+    else localStorage.removeItem(DISCOUNT_KEY);
+  } catch (e) {}
+  document.body.classList.toggle("discount-on", !!on);
+  updateDiscountUI();
+}
+function updateDiscountUI() {
+  const codeInput = document.getElementById("owner-code-input");
+  if (codeInput && isDiscountActive()) codeInput.placeholder = "10% off applied";
+}
+/* Price HTML: the full price, plus a discounted price (struck-through
+   original + discounted price in green + a "Discounted" tag). Both are
+   rendered; CSS shows one or the other depending on body.discount-on, so
+   entering the code flips every price on the page at once with no
+   re-render — cards, opened books and featured alike. */
+function priceHtml(item) {
+  const full = Number(item.start_price) || 0;
+  const fullStr = formatPrice(full);
+  const disc = discountedPrice(full);
+  if (disc === null) return fullStr;
+  return `<span class="price-full">${fullStr}</span><span class="price-disc"><s>${fullStr}</s> ${formatPrice(disc)} <em>Discounted</em></span>`;
+}
+
 function toUniqueId(item) {
   return (item && (item.id || item.listing_id || (item.title || '') + '||' + (item.start_price || ''))) || JSON.stringify(item);
 }
@@ -605,7 +646,7 @@ function createFeaturedCard(item, index) {
   const title = item.title || "Untitled";
   const truncated = truncateText(displayBody(item.body || ""), 220);
   const body = item.body || "No description available.";
-  const price = formatPrice(item.start_price);
+  const price = priceHtml(item);
   let stock = "N/A";
   if (item.stock_amount !== undefined && item.stock_amount !== null) {
     const stockNum = parseFloat(item.stock_amount);
@@ -700,7 +741,7 @@ function renderExpandedList() {
 
     const title = item.title || "Untitled";
     const body = item.body || "No description available.";
-    const price = formatPrice(item.start_price);
+    const price = priceHtml(item);
 
     let stock = "N/A";
     if (item.stock_amount !== undefined && item.stock_amount !== null) {
@@ -775,7 +816,7 @@ function renderAllProducts(products) {
 
       const title = p.title || "Untitled";
       const body = p.body || "";
-      const price = formatPrice(p.start_price);
+      const price = priceHtml(p);
 
       let stock = "N/A";
       if (p.stock_amount !== undefined && p.stock_amount !== null) {
@@ -1007,8 +1048,9 @@ window.addEventListener("storage", (e) => {
 const OWNER_KEY = "re-collectibles-owner";
 const EDIT_QUEUE_KEY = "re-collectibles-edit-queue";
 /* Owner code (Dec 2026): typing this code in the header code box turns
-   owner mode on. The discount-code feature will reuse the same box later;
-   for now only the owner code acts. */
+   owner mode on. The same box also takes the THANKS10 discount code,
+   which shows prices 10% off in that browser (see the discount helpers
+   near formatPrice). */
 const OWNER_CODE = "iolkm!!";
 function checkOwnerCode(code) {
   if ((code || "").trim() === OWNER_CODE) { setOwnerMode(true); return true; }
@@ -1397,15 +1439,21 @@ function updateOwnerUI() {
     e.preventDefault();
     setOwnerMode(!isOwnerMode());
   });
-  /* Header code box: the owner's code turns owner mode on. Discount
-     codes will be handled here later; for now only the owner code acts. */
+  /* Header code box: the owner's code turns owner mode on, and THANKS10
+     turns the 10% discount on (typing it again turns it off). */
   const codeInput = document.getElementById("owner-code-input");
   const codeBtn = document.getElementById("owner-code-btn");
   if (codeInput && codeBtn) {
     const submitCode = () => {
-      if (checkOwnerCode(codeInput.value)) {
+      const code = (codeInput.value || "").trim();
+      if (checkOwnerCode(code)) {
         codeInput.value = "";
         codeInput.placeholder = "Owner mode on";
+      } else if (code.toUpperCase() === DISCOUNT_CODE) {
+        const turningOn = !isDiscountActive();
+        setDiscountActive(turningOn);
+        codeInput.value = "";
+        codeInput.placeholder = turningOn ? "10% off applied" : "Discount removed";
       } else {
         codeInput.value = "";
         codeInput.placeholder = "Code not recognised";
@@ -1421,5 +1469,9 @@ function updateOwnerUI() {
     e.preventDefault();
     openEditQueuePanel();
   });
+  /* Restore a discount applied earlier in this browser, so the prices
+     show discounted from the first paint. */
+  if (isDiscountActive()) document.body.classList.add("discount-on");
+  updateDiscountUI();
   updateOwnerUI();
 })();

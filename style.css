@@ -539,6 +539,35 @@ a:hover {
 .price-edited {
   color: #0f6b4f;
 }
+/* Discounted prices (THANKS10, Dec 2026): the discounted price shows in
+   green with the original struck through and a "Discounted" tag. Both
+   prices are in the HTML; only one shows at a time — the full price
+   until the code is entered, then the discounted one (body.discount-on
+   flips it). */
+.price .price-disc {
+  display: none;
+}
+body.discount-on .price .price-full {
+  display: none;
+}
+body.discount-on .price .price-disc {
+  display: inline;
+  color: #0f6b4f;
+}
+.price .price-disc s {
+  color: var(--ink-mid);
+  font-weight: 400;
+  margin-right: 6px;
+}
+.price .price-disc em {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #0f6b4f;
+  margin-left: 6px;
+}
 
 .stock-right {
   position: absolute;
