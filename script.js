@@ -1377,7 +1377,13 @@ function openMyProducts(pr, statusEl) {
      button opens the book's own edit page directly, with no search. */
   copyText(pr || "");
   const url = MY_PRODUCTS_URL + "?search=" + encodeURIComponent(pr || "");
-  window.open(url, "myproducts-" + (pr || "book"), "width=1100,height=800,resizable=yes,scrollbars=yes");
+  /* Popup is 1400x950 so the Keyword search box is in view on load: on the
+     My Products list it sits ~527px down the page at a wide layout, and in
+     the old 1100x800 popup it fell below the fold. Trade Me keeps the
+     account's last search in the field (it is server-side, the same in
+     every browser) — the shop cannot clear it; the page itself has a
+     "Clear search" button beside the results count. */
+  window.open(url, "myproducts-" + (pr || "book"), "width=1400,height=950,resizable=yes,scrollbars=yes");
   if (!statusEl) return;
   statusEl.textContent = "";
   const msg = document.createElement("div");
