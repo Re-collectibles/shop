@@ -956,14 +956,19 @@ body {
    as more photos are added — the photos share the space instead of
    stacking ever taller. 1–2 photos render as before; 3+ photos sit in a
    row that narrows as more are added, and on phones they share two
-   columns. Each photo stays recognisable, never a thumbnail. */
+   columns. Each photo stays recognisable, never a thumbnail.
+   Uniform height (Dec 2026): every photo in a 3+ row is the same height
+   (360px desktop, 300px phone) with object-fit: contain, so a tall
+   portrait cover and wide landscape spreads line up in one tidy band
+   instead of a ragged row — the cover was 360px tall beside ~200px
+   spreads on PR1730109157. */
 @media (min-width: 861px) {
   .expanded-photos.photos-3 { grid-template-columns: repeat(3, 1fr); }
   .expanded-photos.photos-4 { grid-template-columns: repeat(4, 1fr); }
   .expanded-photos.photos-5 { grid-template-columns: repeat(5, 1fr); }
   .expanded-photos.photos-3 img,
   .expanded-photos.photos-4 img,
-  .expanded-photos.photos-5 img { max-height: 360px; }
+  .expanded-photos.photos-5 img { height: 360px; max-height: 360px; }
 }
 @media (max-width: 860px) {
   .expanded-photos.photos-3,
@@ -971,7 +976,7 @@ body {
   .expanded-photos.photos-5 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; justify-items: center; }
   .expanded-photos.photos-3 img,
   .expanded-photos.photos-4 img,
-  .expanded-photos.photos-5 img { max-height: 300px; }
+  .expanded-photos.photos-5 img { height: 300px; max-height: 300px; }
 }
 /* Floating back-to-top button */
 .back-to-top {

@@ -115,7 +115,12 @@ function photoCount(item){ const ph = photoFor(item); if(!ph) return 0; let n = 
 function expandedPhotosHtml(item){
   const n = photoCount(item);
   const hint = n >= 1 ? `<div class="photo-enlarge-hint">Tap a photo to see it bigger</div>` : "";
-  return `<div class="expanded-photos photos-${Math.min(Math.max(n, 1), 5)}">${coverImg(item)}<div class="expanded-contents">${contentsImg(item)}</div>${extraImgs(item)}</div>${hint}`;
+  const contents = contentsImg(item);
+  /* No empty wrapper when there is no contents photo: an empty
+     .expanded-contents div would take a grid cell and push the last
+     photo onto a second row (seen on PR1730109157, Dec 2026). */
+  const contentsBlock = contents ? `<div class="expanded-contents">${contents}</div>` : "";
+  return `<div class="expanded-photos photos-${Math.min(Math.max(n, 1), 5)}">${coverImg(item)}${contentsBlock}${extraImgs(item)}</div>${hint}`;
 }
 /* ---- Click to enlarge a photo (Dec 2026) ----
    Tapping any photo on an opened book shows it bigger in an overlay.
