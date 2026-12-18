@@ -6967,7 +6967,8 @@
   },
   "PR2503": {
     "contents": "https://storage.googleapis.com/prod-photo-store-bucket/3871549127546803539",
-    "cover": "https://storage.googleapis.com/prod-photo-store-bucket/3871549114071798802"
+    "cover": "https://storage.googleapis.com/prod-photo-store-bucket/3871549114071798802",
+    "extra": ["https://storage.googleapis.com/prod-photo-store-bucket/3871549130759708440"]
   },
   "PR2504": {
     "contents": "https://storage.googleapis.com/prod-photo-store-bucket/3852986557378734620",
