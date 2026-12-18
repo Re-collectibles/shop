@@ -1377,13 +1377,21 @@ function openMyProducts(pr, statusEl) {
      button opens the book's own edit page directly, with no search. */
   copyText(pr || "");
   const url = MY_PRODUCTS_URL + "?search=" + encodeURIComponent(pr || "");
-  /* Popup is 1400x950 so the Keyword search box is in view on load: on the
-     My Products list it sits ~527px down the page at a wide layout, and in
-     the old 1100x800 popup it fell below the fold. Trade Me keeps the
-     account's last search in the field (it is server-side, the same in
-     every browser) — the shop cannot clear it; the page itself has a
-     "Clear search" button beside the results count. */
-  window.open(url, "myproducts-" + (pr || "book"), "width=1400,height=950,resizable=yes,scrollbars=yes");
+  /* Popup opens at the full available screen height so the Keyword search
+     box is in view on load. 1400x950 was not enough on Malcolm's screen:
+     his screenshot (2026-12-18 ~11:46 NZDT) shows the search box still
+     below the fold — the blue Afterpay banner, which does not appear in
+     the cloud browser's view of the page, pushes the Keyword box to
+     ~945px down the page, while a 950-tall popup only shows ~885px of
+     it. Opening at screen.availHeight gives the tallest popup the screen
+     allows (the browser clamps anything taller), so this is the best any
+     popup height can do; the popup stays resizable with scrollbars.
+     Trade Me keeps the account's last search in the field (it is
+     server-side, the same in every browser) — the shop cannot clear it;
+     the page itself has a "Clear search" button beside the results
+     count. */
+  const popupH = (typeof screen !== "undefined" && screen.availHeight) ? screen.availHeight : 950;
+  window.open(url, "myproducts-" + (pr || "book"), "width=1400,height=" + popupH + ",resizable=yes,scrollbars=yes");
   if (!statusEl) return;
   statusEl.textContent = "";
   const msg = document.createElement("div");
