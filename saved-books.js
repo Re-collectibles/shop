@@ -729,6 +729,7 @@ function renderSaved(allData) {
       const panel = document.createElement("div");
       panel.className = "catalogue-expanded-panel";
       panel.innerHTML = `
+        <button class="close-btn close-btn-top" aria-label="Close">✕</button>
         <h2>${escapeHtml(item.title)}</h2>
         <div class="${priceClassFor(item, "price panel-price")}">${priceHtml(item)}</div>
         ${expandedPhotosHtml(item)}
