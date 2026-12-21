@@ -918,6 +918,20 @@ body {
 .enquiry-hold-note {
   margin: 0 0 14px;
 }
+/* Reserved badge (Dec 2026): a book held for a buyer for 1 week after
+   their enquiry email. Scoped to the badge only. */
+.reserved-badge {
+  display: inline-block;
+  margin: 0 0 8px;
+  padding: 4px 10px;
+  background: var(--gold);
+  color: var(--ink);
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
 /* Opened-book photos (Dec 2026): never wider than the panel, and capped so
    a single photo does not blow up to full panel width — a one-photo book
    showed its cover huge and cropped on phones, and very large on desktop.
