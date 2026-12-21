@@ -43,6 +43,15 @@ function reservedBadge(item) {
   if (!entry) return "";
   return `<div class="reserved-badge">Reserved on ${escapeHtml(formatShortDate(entry.reserved))}, until ${escapeHtml(formatShortDate(entry.until))}</div>`;
 }
+/* No-contents badge (Dec 2026): saved books only. Marks a saved book
+   with no contents photo in photos.json, so Malcolm can spot which of
+   his saved books need their contents page checked. A missing photos
+   entry counts the same as no contents photo. */
+function noContentsBadge(item) {
+  const ph = photoFor(item);
+  if (ph && ph.contents) return "";
+  return `<div class="no-contents-badge">No contents page</div>`;
+}
 function photoFor(item){ return PHOTOS[item.product_id_for_member] || PHOTOS[item.sku] || null; }
 function thumbUrl(url){ if(!url) return url; const m = url.match(/storage\.googleapis\.com\/prod-photo-store-bucket\/(\d+)/); if(!m) return url; return "https://wsrv.nl/?url=ssl:storage.googleapis.com/prod-photo-store-bucket/" + m[1] + "&w=400&q=80&output=jpg"; }
 function coverImg(item){ const ph = photoFor(item); if(!ph || !ph.cover) return ""; const t = thumbUrl(ph.cover); return `<img class="shop-cover" src="${t}" data-full="${ph.cover}" alt="${escapeHtml(item.title)} cover" onerror="this.onerror=null;this.src=this.dataset.full;">`; }
@@ -707,7 +716,7 @@ function renderSaved(allData) {
   if (!list) return;
   list.innerHTML = items.map((item) => {
     const id = favouriteId(item);
-    return `<div class="product"><h2>${escapeHtml(item.title)}</h2>${reservedBadge(item)}${coverImg(item)}<div class="${priceClassFor(item, "price")}">${priceHtml(item)}</div><button class="remove-btn" type="button" data-remove-id="${escapeHtml(id)}">&times; Remove from saved books</button></div>`;
+    return `<div class="product"><h2>${escapeHtml(item.title)}</h2>${reservedBadge(item)}${noContentsBadge(item)}${coverImg(item)}<div class="${priceClassFor(item, "price")}">${priceHtml(item)}</div><button class="remove-btn" type="button" data-remove-id="${escapeHtml(id)}">&times; Remove from saved books</button></div>`;
   }).join("");
   list.querySelectorAll(".remove-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -738,6 +747,7 @@ function renderSaved(allData) {
       panel.innerHTML = `
         <button class="close-btn close-btn-top" aria-label="Close">✕</button>
         <h2>${escapeHtml(item.title)}</h2>
+        ${noContentsBadge(item)}
         <div class="${priceClassFor(item, "price panel-price")}">${priceHtml(item)}</div>
         ${expandedPhotosHtml(item)}
         <p>${escapeHtml(item.body || "No description available.")}</p>
