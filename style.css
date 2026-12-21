@@ -907,6 +907,17 @@ body {
   background: var(--rust-light);
   color: #fff;
 }
+/* Hold note on the Saved books page and under the enquiry button */
+.saved-hold-note,
+.enquiry-hold-note {
+  text-align: center;
+  color: var(--ink-light);
+  font-size: 15px;
+  margin: 0 0 16px;
+}
+.enquiry-hold-note {
+  margin: 0 0 14px;
+}
 /* Opened-book photos (Dec 2026): never wider than the panel, and capped so
    a single photo does not blow up to full panel width — a one-photo book
    showed its cover huge and cropped on phones, and very large on desktop.
