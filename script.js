@@ -384,7 +384,7 @@ function loadCatalogue(csvPath) {
         showChangedOnly = true;
         const featList = document.getElementById("featured-list");
         if (featList) featList.style.display = "none";
-        const featHead = document.querySelector(".featured-section > .section-header");
+        const featHead = document.getElementById("featured-header");
         if (featHead) featHead.style.display = "none";
         const searchWrap = document.querySelector(".search-wrapper");
         if (searchWrap) searchWrap.style.display = "none";
@@ -1241,7 +1241,7 @@ function setChangedOnly(on) {
   showChangedOnly = !!on;
   const featList = document.getElementById("featured-list");
   if (featList) featList.style.display = on ? "none" : "";
-  const featHead = document.querySelector(".featured-section > .section-header");
+  const featHead = document.getElementById("featured-header");
   if (featHead) featHead.style.display = on ? "none" : "";
   const searchWrap = document.querySelector(".search-wrapper");
   if (searchWrap) searchWrap.style.display = on ? "none" : "";
@@ -1272,7 +1272,7 @@ function setReservedOnly(on) {
   showReservedOnly = !!on;
   const featList = document.getElementById("featured-list");
   if (featList) featList.style.display = on ? "none" : "";
-  const featHead = document.querySelector(".featured-section > .section-header");
+  const featHead = document.getElementById("featured-header");
   if (featHead) featHead.style.display = on ? "none" : "";
   const searchWrap = document.querySelector(".search-wrapper");
   if (searchWrap) searchWrap.style.display = on ? "none" : "";
@@ -1324,7 +1324,7 @@ function setPreviewMode(on) {
     showChangedOnly = false;
     const featList = document.getElementById("featured-list");
     if (featList) featList.style.display = "";
-    const featHead = document.querySelector(".featured-section > .section-header");
+    const featHead = document.getElementById("featured-header");
     if (featHead) featHead.style.display = "";
     const searchWrap = document.querySelector(".search-wrapper");
     if (searchWrap) searchWrap.style.display = "";
