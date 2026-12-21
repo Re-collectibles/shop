@@ -748,7 +748,7 @@ function renderSaved(allData) {
       panel.querySelectorAll(".close-btn").forEach((btn) => btn.addEventListener("click", () => panel.remove()));
       attachOwnerEdit(panel, item);
       card.after(panel);
-      panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      panel.scrollIntoView({ behavior: "smooth", block: "start" });
     };
     card.addEventListener("click", (e) => {
       if (e.target.closest(".remove-btn")) return;
