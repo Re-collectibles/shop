@@ -672,6 +672,13 @@ function updateOwnerUI() {
     const stopBtn = previewBannerEl.querySelector("#preview-banner-off");
     if (stopBtn) stopBtn.addEventListener("click", () => setPreviewMode(false));
   }
+  /* Footer link to the edit list, so the list opens without opening a
+     book first (mirrors the main shop page). */
+  const queueLink = document.getElementById("edit-queue-link");
+  if (queueLink) queueLink.addEventListener("click", (e) => {
+    e.preventDefault();
+    openEditQueuePanel();
+  });
   updateOwnerUI();
 })();
 
