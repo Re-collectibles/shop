@@ -15,6 +15,49 @@ let applyCatalogueViewFn = null;
    It must NOT live inside the callback, or those top-level reads throw. */
 let showChangedOnly = false;
 fetch("data/photos.json").then(r => r.ok ? r.json() : {}).then(j => { PHOTOS = j || {}; }).catch(() => {});
+/* Reserved books (Dec 2026): data/reserved.json lists books held for a
+   buyer for 1 week after their enquiry email. Each entry is
+   { "pr": "PR...", "reserved": "YYYY-MM-DD", "until": "YYYY-MM-DD" }.
+   The badge shows while today is on or before `until`, so a hold
+   releases itself. No buyer names are stored here or shown on the site. */
+let RESERVED = {};
+const reservedReady = fetch("data/reserved.json").then(r => r.ok ? r.json() : {}).then(j => { RESERVED = normaliseReserved(j); }).catch(() => {});
+/* If the catalogue already rendered before this tiny file arrived,
+   re-render so reserved badges show without a reload. */
+reservedReady.then(() => {
+  if (allData.length) {
+    renderFeatured();
+    if (applyCatalogueViewFn) applyCatalogueViewFn();
+  }
+});
+function normaliseReserved(j) {
+  const out = {};
+  const list = (j && Array.isArray(j.reserved)) ? j.reserved : [];
+  list.forEach((e) => {
+    if (e && e.pr && e.reserved && e.until) out[String(e.pr).trim()] = { reserved: String(e.reserved).trim(), until: String(e.until).trim() };
+  });
+  return out;
+}
+function reservedDates(item) {
+  const id = favouriteId(item);
+  const entry = (id && RESERVED[id]) || null;
+  if (!entry) return null;
+  const t = new Date();
+  const today = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
+  return today <= entry.until ? entry : null;
+}
+function formatShortDate(iso) {
+  const parts = String(iso).split("-");
+  if (parts.length !== 3) return iso;
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const m = parseInt(parts[1], 10);
+  return parseInt(parts[2], 10) + " " + (months[m - 1] || "");
+}
+function reservedBadge(item) {
+  const entry = reservedDates(item);
+  if (!entry) return "";
+  return `<div class="reserved-badge">Reserved on ${escapeHtml(formatShortDate(entry.reserved))}, until ${escapeHtml(formatShortDate(entry.until))}</div>`;
+}
 /* photos.json entries carry cover + contents, and may also carry an
    `extra` array (extra photos to show beyond cover and contents, in
    display order). An extra photo is added by Muse on demand: Malcolm
@@ -715,6 +758,7 @@ function createFeaturedCard(item, index) {
 
   div.innerHTML = `
     <h2>${escapeHtml(title)}</h2>
+    ${reservedBadge(item)}
     ${coverThumbImg(item)}
     <div class="truncated">${escapeHtml(truncated)}</div>
     <div class="show-more" role="button" tabindex="0">Read more</div>
@@ -736,6 +780,7 @@ function createFeaturedCard(item, index) {
     panel.className = "catalogue-expanded-panel";
     panel.innerHTML = `
       <h2>${escapeHtml(title)}</h2>
+      ${reservedBadge(item)}
       <div class="${priceClassFor(item, "price panel-price")}">${price}</div>
       ${expandedPhotosHtml(item)}
       <p>${escapeHtml(displayBody(body))}</p>
@@ -811,6 +856,7 @@ function renderExpandedList() {
 
     div.innerHTML = `
       <h2>${escapeHtml(title)}</h2>
+      ${reservedBadge(item)}
       <div class="${priceClassFor(item, "price panel-price")}">${price}</div>
       ${expandedPhotosHtml(item)}
       <p>${escapeHtml(displayBody(body))}</p>
@@ -886,6 +932,7 @@ function renderAllProducts(products) {
 
       div.innerHTML = `
         <h2>${escapeHtml(title)}</h2>
+        ${reservedBadge(p)}
         ${coverThumbImg(p)}
         <div class="truncated">${escapeHtml(truncateText(body, 220))}</div>
         <div class="show-more" role="button" tabindex="0">Read more</div>
@@ -907,6 +954,7 @@ function renderAllProducts(products) {
         panel.className = 'catalogue-expanded-panel';
         panel.innerHTML = `
           <h2>${escapeHtml(title)}</h2>
+          ${reservedBadge(p)}
           <div class="${priceClassFor(p, "price panel-price")}">${price}</div>
           ${expandedPhotosHtml(p)}
           <p>${escapeHtml(displayBody(body))}</p>
