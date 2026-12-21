@@ -204,11 +204,21 @@ function renderSaved(allData) {
     enquiry.className = "enquiry-btn";
     enquiry.textContent = "Email enquiry about these books";
     list.before(enquiry);
+    // Hold note under the button: once the email is sent, the books are
+    // held for 1 week.
+    const holdNote = document.createElement("p");
+    holdNote.id = "enquiry-hold-note";
+    holdNote.className = "enquiry-hold-note";
+    holdNote.textContent = "Once your email is sent, these books are held for you for 1 week.";
+    enquiry.after(holdNote);
   }
+  const holdNote = document.getElementById("enquiry-hold-note");
   if (items.length === 0) {
     enquiry.style.display = "none";
+    if (holdNote) holdNote.style.display = "none";
   } else {
     enquiry.style.display = "";
+    if (holdNote) holdNote.style.display = "";
     const buildHref = (shown, extra) => {
       const lines = shown.map((item) => {
         const disc = isDiscountActive() ? discountedPrice(item.start_price) : null;
