@@ -8,6 +8,41 @@
 ====================================================== */
 let PHOTOS = {};
 const photosReady = fetch("data/photos.json").then(r => r.ok ? r.json() : {}).then(j => { PHOTOS = j || {}; }).catch(() => {});
+/* Reserved books (Dec 2026): data/reserved.json lists books held for a
+   buyer for 1 week after their enquiry email. Each entry is
+   { "pr": "PR...", "reserved": "YYYY-MM-DD", "until": "YYYY-MM-DD" }.
+   The badge shows while today is on or before `until`, so a hold
+   releases itself. No buyer names are stored here or shown on the site. */
+let RESERVED = {};
+const reservedReady = fetch("data/reserved.json").then(r => r.ok ? r.json() : {}).then(j => { RESERVED = normaliseReserved(j); }).catch(() => {});
+function normaliseReserved(j) {
+  const out = {};
+  const list = (j && Array.isArray(j.reserved)) ? j.reserved : [];
+  list.forEach((e) => {
+    if (e && e.pr && e.reserved && e.until) out[String(e.pr).trim()] = { reserved: String(e.reserved).trim(), until: String(e.until).trim() };
+  });
+  return out;
+}
+function reservedDates(item) {
+  const id = favouriteId(item);
+  const entry = (id && RESERVED[id]) || null;
+  if (!entry) return null;
+  const t = new Date();
+  const today = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
+  return today <= entry.until ? entry : null;
+}
+function formatShortDate(iso) {
+  const parts = String(iso).split("-");
+  if (parts.length !== 3) return iso;
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const m = parseInt(parts[1], 10);
+  return parseInt(parts[2], 10) + " " + (months[m - 1] || "");
+}
+function reservedBadge(item) {
+  const entry = reservedDates(item);
+  if (!entry) return "";
+  return `<div class="reserved-badge">Reserved on ${escapeHtml(formatShortDate(entry.reserved))}, until ${escapeHtml(formatShortDate(entry.until))}</div>`;
+}
 function photoFor(item){ return PHOTOS[item.product_id_for_member] || PHOTOS[item.sku] || null; }
 function thumbUrl(url){ if(!url) return url; const m = url.match(/storage\.googleapis\.com\/prod-photo-store-bucket\/(\d+)/); if(!m) return url; return "https://wsrv.nl/?url=ssl:storage.googleapis.com/prod-photo-store-bucket/" + m[1] + "&w=400&q=80&output=jpg"; }
 function coverImg(item){ const ph = photoFor(item); if(!ph || !ph.cover) return ""; const t = thumbUrl(ph.cover); return `<img class="shop-cover" src="${t}" data-full="${ph.cover}" alt="${escapeHtml(item.title)} cover" onerror="this.onerror=null;this.src=this.dataset.full;">`; }
@@ -143,7 +178,7 @@ function renderSaved(allData) {
   if (!list) return;
   list.innerHTML = items.map((item) => {
     const id = favouriteId(item);
-    return `<div class="product"><h2>${escapeHtml(item.title)}</h2>${coverImg(item)}<div class="price">${priceHtml(item)}</div><button class="remove-btn" type="button" data-remove-id="${escapeHtml(id)}">&times; Remove from saved books</button></div>`;
+    return `<div class="product"><h2>${escapeHtml(item.title)}</h2>${reservedBadge(item)}${coverImg(item)}<div class="price">${priceHtml(item)}</div><button class="remove-btn" type="button" data-remove-id="${escapeHtml(id)}">&times; Remove from saved books</button></div>`;
   }).join("");
   list.querySelectorAll(".remove-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -249,7 +284,7 @@ fetch("data/catalogue_meta.json")
     Papa.parse("data/" + meta.latest_csv, {
       download: true,
       header: true,
-      complete: (results) => { photosReady.then(() => renderSaved(results.data || [])); }
+      complete: (results) => { Promise.all([photosReady, reservedReady]).then(() => renderSaved(results.data || [])); }
     });
   })
   .catch(() => renderSaved([]));
