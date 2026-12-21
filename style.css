@@ -934,6 +934,22 @@ body {
   font-weight: 700;
   letter-spacing: 0.04em;
 }
+/* No-contents badge (Dec 2026): saved books only, marks a book with no
+   contents photo in photos.json. Outlined gold, so it reads differently
+   from the filled Reserved badge. */
+.no-contents-badge {
+  display: inline-block;
+  margin: 0 0 8px;
+  padding: 3px 10px;
+  background: transparent;
+  color: var(--gold);
+  border: 2px solid var(--gold);
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
 /* Opened-book photos (Dec 2026): never wider than the panel, and capped so
    a single photo does not blow up to full panel width — a one-photo book
    showed its cover huge and cropped on phones, and very large on desktop.
