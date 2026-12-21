@@ -39,6 +39,13 @@
       display: inline-block;
       animation: pulse 2s ease-in-out infinite;
     }
+    .reserved-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold);
+      display: inline-block;
+    }
     @keyframes pulse {
       0%, 100% { opacity: 1; }
       50%       { opacity: 0.3; }
@@ -90,6 +97,7 @@
       <span class="new-dot"></span> New Listings
     </a>
     <a href="saved-books.html" id="saved-books-btn">&hearts; Saved books (<span id="saved-count">0</span>)</a>
+    <a href="#" id="reserved-books-btn" hidden><span class="reserved-dot"></span> Reserved books (<span id="reserved-books-count">0</span>)</a>
 </nav>
 
   
@@ -124,7 +132,7 @@
               <div class="section-rule"></div>
               <h2 class="section-title">
                 <span class="section-title-deco">✦</span>
-                Full Catalogue
+                <span id="catalogue-title-text">Full Catalogue</span>
                 <span class="section-title-deco">✦</span>
               </h2>
               <div class="section-rule"></div>
