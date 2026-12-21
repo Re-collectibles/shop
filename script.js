@@ -800,7 +800,7 @@ function createFeaturedCard(item, index) {
     attachPanelButtons(panel, item);
     attachOwnerEdit(panel, item);
     div.after(panel);
-    panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    panel.scrollIntoView({ behavior: "smooth", block: "start" });
   };
   const showMore = div.querySelector(".show-more");
   showMore.addEventListener("click", (e) => {
@@ -837,7 +837,7 @@ function appendExpandedItem(item) {
   const id = toUniqueId(item);
   if (expandedItems.some(x => toUniqueId(x) === id)) {
     const existingEl = document.querySelector(`#expanded-list .expanded-card[data-id="${encodeURIComponent(id)}"]`);
-    if (existingEl) existingEl.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (existingEl) existingEl.scrollIntoView({ behavior: "smooth", block: "start" });
     return;
   }
   expandedItems.push(item);
@@ -881,7 +881,7 @@ function renderExpandedList() {
   });
 
   const last = container.lastElementChild;
-  if (last) last.scrollIntoView({ behavior: "smooth", block: "center" });
+  if (last) last.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function renderAllProducts(products) {
@@ -976,7 +976,7 @@ function renderAllProducts(products) {
         attachPanelButtons(panel, p);
         attachOwnerEdit(panel, p);
         div.after(panel);
-        panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
       };
 
       div.querySelector('.show-more').addEventListener('click', togglePanel);
