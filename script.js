@@ -14,6 +14,9 @@ let applyCatalogueViewFn = null;
    write it, and the catalogue filter inside the callback reads it too.
    It must NOT live inside the callback, or those top-level reads throw. */
 let showChangedOnly = false;
+/* Reserved-books view flag — public, like the changed-books view but
+   for everyone: shows only the books currently held (today <= until). */
+let showReservedOnly = false;
 fetch("data/photos.json").then(r => r.ok ? r.json() : {}).then(j => { PHOTOS = j || {}; }).catch(() => {});
 /* Reserved books (Dec 2026): data/reserved.json lists books held for a
    buyer for 1 week after their enquiry email. Each entry is
@@ -29,6 +32,7 @@ reservedReady.then(() => {
     renderFeatured();
     if (applyCatalogueViewFn) applyCatalogueViewFn();
   }
+  updateReservedBtn();
 });
 function normaliseReserved(j) {
   const out = {};
@@ -370,6 +374,7 @@ function loadCatalogue(csvPath) {
 
       const orderedAllDisplay = orderCatalogue(allData);
       renderAllProducts(orderedAllDisplay);
+      updateReservedBtn();
 
       /* Changed-books view survives a reload (it is kept in localStorage):
          if test mode is on and the flag is set, put the shop straight
@@ -476,12 +481,17 @@ function updateFeaturedSearching() {
       const prs = changedPrs();
       list = list.filter((item) => prs.has(favouriteId(item)));
     }
+    /* Reserved-books view: only the books currently held for a buyer. */
+    if (showReservedOnly) {
+      list = list.filter((item) => reservedDates(item));
+    }
     if (activeSubject) list = list.filter(item => subjectMatches(item, activeSubject));
     if (!query) {
       searchTracker?.cancel();
       if (!activeSubject) {
         renderAllProducts(orderCatalogue(list));
-        updateSearchCount(list.length, false);
+        if (showReservedOnly) updateSearchCount(list.length, true, "", "reserved books");
+        else updateSearchCount(list.length, false);
       } else {
         // Subject picked: books with the subject in the title or subtitle
         // lead, then books that only mention it in the description — each
@@ -1240,6 +1250,41 @@ function setChangedOnly(on) {
   else if (typeof applyCatalogueView === "function") applyCatalogueView();
   if (on) window.scrollTo({ top: 0, behavior: "smooth" });
 }
+/* Reserved-books view (Dec 2026): public — anyone can tap "Reserved
+   books" in the nav and see just the held books, each with its gold
+   badge saying until when. Mirrors the changed-books view: featured
+   and search hide while it is on. The nav button itself hides when
+   nothing is reserved. */
+function reservedCount() {
+  return allData.filter((item) => reservedDates(item)).length;
+}
+function updateReservedBtn() {
+  const btn = document.getElementById("reserved-books-btn");
+  if (!btn) return;
+  const n = reservedCount();
+  const countEl = document.getElementById("reserved-books-count");
+  if (countEl) countEl.textContent = String(n);
+  btn.hidden = n === 0;
+  if (n === 0 && showReservedOnly) setReservedOnly(false);
+}
+function setReservedOnly(on) {
+  showReservedOnly = !!on;
+  const featList = document.getElementById("featured-list");
+  if (featList) featList.style.display = on ? "none" : "";
+  const featHead = document.querySelector(".featured-section > .section-header");
+  if (featHead) featHead.style.display = on ? "none" : "";
+  const searchWrap = document.querySelector(".search-wrapper");
+  if (searchWrap) searchWrap.style.display = on ? "none" : "";
+  const titleEl = document.getElementById("catalogue-title-text");
+  if (titleEl) titleEl.textContent = on ? "Reserved books" : "Full Catalogue";
+  const fullLink = document.querySelector('.site-nav a[href="index.html"]');
+  const resBtn = document.getElementById("reserved-books-btn");
+  if (fullLink) fullLink.classList.toggle("active", !on);
+  if (resBtn) resBtn.classList.toggle("active", !!on);
+  if (typeof applyCatalogueViewFn === "function") applyCatalogueViewFn();
+  else if (typeof applyCatalogueView === "function") applyCatalogueView();
+  if (on) window.scrollTo({ top: 0, behavior: "smooth" });
+}
 function isPreviewMode() {
   try { return localStorage.getItem(PREVIEW_KEY) === "1"; } catch (e) { return false; }
 }
@@ -1816,6 +1861,11 @@ function updateOwnerUI() {
   if (queueLink) queueLink.addEventListener("click", (e) => {
     e.preventDefault();
     openEditQueuePanel();
+  });
+  const reservedBtn = document.getElementById("reserved-books-btn");
+  if (reservedBtn) reservedBtn.addEventListener("click", (e) => {
+    e.preventDefault();
+    setReservedOnly(!showReservedOnly);
   });
   /* Restore a discount applied earlier in this browser, so the prices
      show discounted from the first paint. */
