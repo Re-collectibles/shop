@@ -1084,6 +1084,12 @@ function refreshAllFavUI() {
 function attachCardFavButton(cardEl, item) {
   const id = favouriteId(item);
   if (!id) return;
+  // No Save button on a reserved book (Malcolm 2026-12-24): a held book
+  // can't be saved until the hold ends — paid and the book leaves the
+  // shop, or not paid and the hold expires (reservedDates goes null).
+  // The gold Reserved badge still shows. Books saved before the hold
+  // stay on the visitor's own Saved page; this only stops new saves.
+  if (reservedDates(item)) return;
   cardEl.dataset.favId = id;
   const btn = document.createElement("button");
   btn.type = "button";
@@ -1104,11 +1110,14 @@ function attachCardFavButton(cardEl, item) {
    Save button and the big full-width Close button. */
 function attachPanelButtons(panelEl, item) {
   const id = favouriteId(item);
-  if (id) panelEl.dataset.favId = id;
+  // No Save button on a reserved book (Malcolm 2026-12-24): see
+  // attachCardFavButton. The Close button stays.
+  const reserved = !!id && !!reservedDates(item);
+  if (id && !reserved) panelEl.dataset.favId = id;
   const makeRow = () => {
     const row = document.createElement("div");
     row.className = "panel-btn-row";
-    if (id) {
+    if (id && !reserved) {
       const fav = document.createElement("button");
       fav.type = "button";
       fav.className = "fav-btn-row";
@@ -1128,7 +1137,7 @@ function attachPanelButtons(panelEl, item) {
   };
   panelEl.prepend(makeRow());
   panelEl.appendChild(makeRow());
-  if (id) panelEl.classList.toggle("favourited", isFavourite(id));
+  if (id && !reserved) panelEl.classList.toggle("favourited", isFavourite(id));
 }
 updateSavedCount();
 window.addEventListener("storage", (e) => {
