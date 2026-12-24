@@ -1795,8 +1795,6 @@ function openEditQueuePanel() {
 let ownerBannerEl = null;
 let previewBannerEl = null;
 function updateOwnerUI() {
-  const toggle = document.getElementById("owner-toggle");
-  if (toggle) toggle.textContent = isOwnerMode() ? "Shop owner: on" : "Shop owner";
   if (ownerBannerEl) ownerBannerEl.hidden = !isOwnerMode();
   if (previewBannerEl) previewBannerEl.hidden = !isPreviewMode();
   /* The changed-books button shows how many books have an edit, so
@@ -1836,11 +1834,6 @@ function updateOwnerUI() {
       setChangedOnly(!showChangedOnly);
     });
   }
-  const toggle = document.getElementById("owner-toggle");
-  if (toggle) toggle.addEventListener("click", (e) => {
-    e.preventDefault();
-    setOwnerMode(!isOwnerMode());
-  });
   /* Header code box: the owner's code turns owner mode on, and THANKS10
      turns the 10% discount on (typing it again turns it off). */
   const codeInput = document.getElementById("owner-code-input");
