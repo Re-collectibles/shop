@@ -1149,11 +1149,15 @@ window.addEventListener("storage", (e) => {
 
 /* ---- Shop owner editing (Dec 2026) ----
    How it works, and its limits (Malcolm asked for this 17 Dec 2026):
-   - "Shop owner" in the footer turns owner mode on for this browser only
-     (localStorage, same as Saved books — phone and desktop keep separate
-     lists). There is no password: a static GitHub Pages site has no server
-     to check one against, and any check written into the page could be
-     read by anyone. The safety is that an edit NEVER goes live by itself.
+   - Owner mode is switched on by typing the owner code in the header
+     code box, for this browser only (localStorage, same as Saved books
+     — phone and desktop keep separate lists). The "Shop owner" footer
+     link that used to toggle it with no code was removed 25 Dec 2026,
+     so a visitor can no longer switch it on from the page. There is no
+     real password: a static GitHub Pages site has no server to check
+     one against, and any check written into the page could be read by
+     anyone. The safety is that an edit NEVER goes live by itself. The
+     gold owner banner has a "Turn off" button to switch owner mode off.
    - With owner mode on, an opened book shows "Edit this book" (title,
      price, description) and "Open in My Products". Saving stores the edit
      in "My edit list" in this browser only. Nothing on the live shop
