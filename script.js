@@ -598,6 +598,20 @@ searchInput.addEventListener("input", () => {
           searchInput.blur();
         }
       });
+      /* Phones (27 Dec 2026, Malcolm): typing hides the results behind
+         the keyboard. Lift the box to the top of the visible area on
+         focus, so the count and first books sit above the keyboard. */
+      searchInput.addEventListener("focus", () => {
+        if (!window.matchMedia("(pointer: coarse)").matches) return;
+        setTimeout(() => {
+          const vv = window.visualViewport;
+          const visibleTop = vv ? vv.offsetTop : 0;
+          const topInView = searchInput.getBoundingClientRect().top - visibleTop;
+          if (topInView > 40) {
+            window.scrollTo({ top: window.scrollY + topInView - 8, behavior: "smooth" });
+          }
+        }, 350);
+      });
       // Tapping the results bubble does the same — it sits right under
       // the search box, so it is the obvious "done" target.
       document.getElementById("search-count")?.addEventListener("click", () => searchInput.blur());
