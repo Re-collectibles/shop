@@ -444,15 +444,18 @@ function updateFeaturedSearching() {
 /* Hide the featured listings while the visitor is searching or browsing
    subjects (26 Dec 2026, Malcolm): as soon as someone searches or opens
    "Expand for more", the Featured Listings heading and row go away so the
-   results sit at the top. They come back once the search is cleared, no
-   subject is picked and the panel is closed. */
+   results sit at the top. Once a search has started they stay gone for
+   the rest of the visit ("do not bring them back"); opening Expand or
+   picking a subject hides them only while that lasts. */
+let featuredHiddenBySearch = false;
 function syncFeaturedVisibility() {
   const section = document.querySelector(".featured-section");
   if (!section) return;
   const searching = searchInput.value.trim().length > 0;
+  if (searching) featuredHiddenBySearch = true;
   const subjectPicked = !!document.querySelector('.subject-btn[aria-pressed="true"]:not([data-subject-id=""])');
   const panelOpen = !!document.querySelector(".subject-panel.subject-open");
-  section.classList.toggle("hide-featured", searching || subjectPicked || panelOpen);
+  section.classList.toggle("hide-featured", featuredHiddenBySearch || subjectPicked || panelOpen);
 }
       const searchTracker = window.ShopAnalytics?.createSearchTracker("full_catalogue");
       let searchDebounceTimer = null;

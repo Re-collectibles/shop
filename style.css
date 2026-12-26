@@ -931,9 +931,9 @@ body {
 
 /* Featured listings hide while searching or browsing subjects (26 Dec 2026):
    as soon as someone searches or opens "Expand for more", the Featured
-   Listings heading and row go away so the results sit at the top. They
-   come back once the search is cleared, no subject is picked and the
-   panel is closed. */
+   Listings heading and row go away so the results sit at the top. Once a
+   search has started they stay gone for the rest of the visit; opening
+   Expand or picking a subject hides them only while that lasts. */
 .featured-section.hide-featured #featured-header,
 .featured-section.hide-featured #featured-list { display: none; }
 
