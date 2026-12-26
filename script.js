@@ -953,7 +953,10 @@ function renderAllProducts(products) {
     }
     moreBtn.textContent = `Show more (${remaining.toLocaleString()} more)`;
     container.appendChild(sentinel);
-    container.appendChild(moreBtn);
+    // No "Show more" footer while searching (26 Dec 2026, Malcolm):
+    // the results just keep loading as you scroll. The button returns
+    // when the search is cleared and the full catalogue is back.
+    if (!searchInput.value.trim()) container.appendChild(moreBtn);
   }
 
   function renderChunk() {
