@@ -964,7 +964,11 @@ function renderAllProducts(products) {
     // No "Show more" footer while searching (26 Dec 2026, Malcolm):
     // the results just keep loading as you scroll. The button returns
     // when the search is cleared and the full catalogue is back.
-    if (!searchInput.value.trim()) container.appendChild(moreBtn);
+    // NOTE: read the box from the DOM here — searchInput is declared
+    // inside the catalogue-load callback and does not exist in this
+    // top-level function's scope (reading it threw and broke the page).
+    const searching = !(document.getElementById("search")?.value || "").trim();
+    if (!searching) container.appendChild(moreBtn);
   }
 
   function renderChunk() {
