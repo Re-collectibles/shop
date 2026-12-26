@@ -818,10 +818,30 @@ body {
      (order 2, above the nav), so with the ornament hidden it reads as
      the button under the title. */
   .flag {
-    width: 56px;
+    width: 48px;
   }
   .header-title-block h1 {
-    font-size: 28px;
+    font-size: 24px;
+  }
+  /* "Bookshop & More" after "Re-collectibles" on the same line (26 Dec
+     2026, Malcolm): the title block becomes a wrapping row on phones —
+     eyebrow on its own line, then title + subtitle sharing a baseline,
+     8px apart. Sizes changed to fit (26 Dec, "you just change the size
+     to fit"): title 24px, subtitle 16px, flag 48px, so the two sit on
+     one line on a phone. If the row is still too narrow the subtitle
+     wraps below the title, as it does now. */
+  .header-title-block {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 8px;
+  }
+  .header-eyebrow {
+    flex-basis: 100%;
+  }
+  .header-subtitle {
+    margin-top: 0;
+    font-size: 16px;
   }
   .header-inner {
     flex-direction: row;
@@ -831,6 +851,7 @@ body {
   }
   .header-flag-title {
     order: 1;
+    gap: 16px;
   }
   .header-inner > .owner-code-box {
     order: 2;
