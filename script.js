@@ -448,6 +448,18 @@ function updateFeaturedSearching() {
    the rest of the visit ("do not bring them back"); opening Expand or
    picking a subject hides them only while that lasts. */
 let featuredHiddenBySearch = false;
+/* "Full Catalogue" heading hides while the catalogue is filtered
+   (26 Dec 2026, Malcolm): once someone searches or picks a subject,
+   the list is no longer the full catalogue, so the heading goes away
+   and the results count under the search box labels the list instead.
+   It comes back when the search is cleared and no subject is picked. */
+function syncCatalogueHeading() {
+  const block = document.getElementById("catalogue-block");
+  if (!block) return;
+  const searching = searchInput.value.trim().length > 0;
+  const subjectPicked = !!document.querySelector('.subject-btn[aria-pressed="true"]:not([data-subject-id=""])');
+  block.classList.toggle("hide-catalogue-heading", searching || subjectPicked);
+}
 function syncFeaturedVisibility() {
   const section = document.querySelector(".featured-section");
   if (!section) return;
@@ -494,6 +506,7 @@ function syncFeaturedVisibility() {
     const query = searchInput.value.trim().toLowerCase();
     updateFeaturedSearching();
     syncFeaturedVisibility();
+    syncCatalogueHeading();
     let list = allData;
     /* Changed-books view: only the books with a queued edit. */
     if (showChangedOnly) {
@@ -572,6 +585,7 @@ searchInput.addEventListener("input", () => {
     if (subjectToggle) subjectToggle.setAttribute("aria-expanded", "false");
   }
   syncFeaturedVisibility();
+  syncCatalogueHeading();
   clearTimeout(searchDebounceTimer);
   searchDebounceTimer = setTimeout(runSearch, 300);
       });

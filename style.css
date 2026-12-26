@@ -324,11 +324,16 @@ a:hover {
 }
 
 .search-count {
-  text-align: center;
+  width: fit-content;
+  margin: 6px auto 0;
+  padding: 5px 14px;
+  background: var(--ink, #1a1208);
+  color: var(--cream, #f8f3e8);
+  border-radius: 999px;
   font-size: 13.5px;
-  color: var(--ink-mid);
-  font-style: italic;
-  margin-top: 6px;
+  font-weight: 600;
+  font-style: normal;
+  text-align: center;
   min-height: 18px;
 }
 /* Hide the empty result count so it does not leave a blank gap under the
@@ -427,7 +432,7 @@ a:hover {
 .product {
   border: 1px solid var(--parchment);
   border-radius: var(--radius);
-  padding: 18px 16px 52px;
+  padding: 18px 16px 64px;
   background: white;
   position: relative;
   overflow: hidden;
@@ -533,6 +538,7 @@ a:hover {
   bottom: 14px;
   font-family: var(--font-display);
   font-size: 17px;
+  line-height: 1.3;
   font-weight: 700;
   color: var(--rust);
 }
@@ -772,7 +778,7 @@ body.discount-on .price .price-disc {
   .section-header { margin: 22px 0 12px; }
 }
 .featured { gap: 10px; margin-bottom: 10px; transition: gap 0.4s ease, margin-bottom 0.4s ease; }
-.featured .product { padding: 12px 12px 46px; animation: featuredFadeIn 0.45s ease both; transition: transform 0.2s ease, box-shadow 0.2s ease, padding 0.4s ease, min-height 0.4s ease, opacity 0.4s ease; }
+.featured .product { padding: 12px 12px 64px; animation: featuredFadeIn 0.45s ease both; transition: transform 0.2s ease, box-shadow 0.2s ease, padding 0.4s ease, min-height 0.4s ease, opacity 0.4s ease; }
 .featured .product img { width: 100%; height: 150px; object-fit: cover; transition: height 0.4s ease, opacity 0.4s ease; }
 .featured .product h2 { transition: font-size 0.4s ease, opacity 0.4s ease; }
 .featured .product p { transition: font-size 0.4s ease, opacity 0.4s ease; }
@@ -863,7 +869,8 @@ body {
     align-self: center;
   }
   .owner-code-box input {
-    width: 100px;
+    width: 150px;
+    font-size: 12px;
     flex: none;
   }
   .header-right {
@@ -936,6 +943,12 @@ body {
    Expand or picking a subject hides them only while that lasts. */
 .featured-section.hide-featured #featured-header,
 .featured-section.hide-featured #featured-list { display: none; }
+
+/* "Full Catalogue" heading hides while the catalogue is filtered
+   (26 Dec 2026): once someone searches or picks a subject, the list
+   is no longer the full catalogue, so the heading goes away and the
+   results count under the search box labels the list instead. */
+.catalogue-block.hide-catalogue-heading .section-header { display: none; }
 
 /* ---- Opened-item view: photos side by side on desktop, stacked on mobile (Dec 2026) ---- */
 .close-btn.close-btn-bottom {
