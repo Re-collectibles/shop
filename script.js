@@ -147,7 +147,7 @@ function normSubjectText(s){ return (s || "").toLowerCase().normalize("NFD").rep
 /* Subject panel layout: right-hand column on wide screens, dropdown above the books on phones. */
 (function(){
   const st = document.createElement("style");
-  st.textContent = ".featured-top{display:block;}.featured-top .featured-main{width:100%;min-width:0;}.subject-panel{background:var(--cream,#f8f3e8);color:var(--ink,#1a1208);padding:8px 40px 10px;}.subject-panel h3{display:inline;font-size:15px;margin:0 14px 0 0;color:var(--ink,#1a1208);}.subject-panel .subject-toggle{display:none;}.subject-panel .subject-list{display:inline;}.subject-group{display:inline;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8a6d1f;margin:0 6px 0 14px;}.subject-btn{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid rgba(26,18,8,.28);border-radius:999px;padding:3px 10px;margin:2px 3px;cursor:pointer;font-size:13.5px;color:var(--ink,#1a1208);white-space:nowrap;}.subject-btn:hover{background:rgba(181,137,46,.14);color:var(--ink,#1a1208);}.subject-btn[aria-pressed=\"true\"]{font-weight:700;background:#b5892e;border-color:#b5892e;color:#1a1208;}.subject-count{color:#8a6d1f;font-size:12px;white-space:nowrap;}.subject-btn[aria-pressed=\"true\"] .subject-count{color:#1a1208;}@media (max-width:900px){.subject-panel{padding:10px 14px;}.subject-panel h3{display:none;}.subject-panel .subject-toggle{display:block;width:100%;text-align:left;background:none;border:none;font-size:16px;font-weight:700;cursor:pointer;padding:4px 0;margin-top:8px;color:var(--ink,#1a1208);}.subject-panel .subject-list{display:block;margin-top:8px;}.subject-panel .subject-list .subject-btn,.subject-panel .subject-list .subject-group{display:none;}.subject-panel .subject-list .subject-btn[data-subject-id=\"north-island\"],.subject-panel .subject-list .subject-btn[data-subject-id=\"south-island\"]{display:inline-flex;}.subject-panel.subject-open .subject-list .subject-btn{display:inline-flex;}.subject-panel.subject-open .subject-group{display:block;margin:10px 0 2px;}.subject-panel .subject-toggle .toggle-less{display:none;}.subject-panel.subject-open .subject-toggle .toggle-more{display:none;}.subject-panel.subject-open .subject-toggle .toggle-less{display:inline;}}";
+  st.textContent = ".featured-top{display:block;}.featured-top .featured-main{width:100%;min-width:0;}.subject-panel{background:var(--cream,#f8f3e8);color:var(--ink,#1a1208);padding:8px 40px 10px;}.subject-panel h3{display:inline;font-size:15px;margin:0 14px 0 0;color:var(--ink,#1a1208);}.subject-panel .subject-toggle{display:none;}.subject-panel .subject-list{display:inline;}.subject-group{display:inline;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8a6d1f;margin:0 6px 0 14px;}.subject-btn{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid rgba(26,18,8,.28);border-radius:999px;padding:3px 10px;margin:2px 3px;cursor:pointer;font-size:13.5px;color:var(--ink,#1a1208);white-space:nowrap;}.subject-btn:hover{background:rgba(181,137,46,.14);color:var(--ink,#1a1208);}.subject-btn[aria-pressed=\"true\"]{font-weight:700;background:#b5892e;border-color:#b5892e;color:#1a1208;}.subject-count{color:#8a6d1f;font-size:12px;white-space:nowrap;}.subject-btn[aria-pressed=\"true\"] .subject-count{color:#1a1208;}@media (max-width:900px){.subject-panel{padding:10px 14px;border:1px solid var(--gold,#b5892e);border-radius:10px;margin:8px 14px 10px;}.subject-panel h3{display:none;}.subject-panel .subject-toggle{display:block;width:100%;text-align:left;background:none;border:none;font-size:16px;font-weight:700;cursor:pointer;padding:4px 0;margin-top:8px;color:var(--ink,#1a1208);}.subject-panel .subject-list{display:block;margin-top:8px;}.subject-panel .subject-list .subject-btn,.subject-panel .subject-list .subject-group{display:none;}.subject-panel .subject-list .subject-btn[data-subject-id=\"north-island\"],.subject-panel .subject-list .subject-btn[data-subject-id=\"south-island\"]{display:inline-flex;}.subject-panel.subject-open .subject-list .subject-btn{display:inline-flex;}.subject-panel.subject-open .subject-group{display:block;margin:10px 0 2px;}.subject-panel .subject-toggle .toggle-less{display:none;}.subject-panel.subject-open .subject-toggle .toggle-more{display:none;}.subject-panel.subject-open .subject-toggle .toggle-less{display:inline;}}";
   document.head.appendChild(st);
 })();
 function contentsImg(item){ const ph = photoFor(item); if(!ph || !ph.contents) return ""; return `<img class="shop-contents" src="${ph.contents}" alt="Contents page" loading="lazy" style="width:100%;border-radius:6px;">`; }
@@ -440,6 +440,20 @@ function updateFeaturedSearching() {
     featuredSection.classList.toggle("searching", searchInput.value.trim().length > 0);
   }
 }
+
+/* Hide the featured listings while the visitor is searching or browsing
+   subjects (26 Dec 2026, Malcolm): as soon as someone searches or opens
+   "Expand for more", the Featured Listings heading and row go away so the
+   results sit at the top. They come back once the search is cleared, no
+   subject is picked and the panel is closed. */
+function syncFeaturedVisibility() {
+  const section = document.querySelector(".featured-section");
+  if (!section) return;
+  const searching = searchInput.value.trim().length > 0;
+  const subjectPicked = !!document.querySelector('.subject-btn[aria-pressed="true"]:not([data-subject-id=""])');
+  const panelOpen = !!document.querySelector(".subject-panel.subject-open");
+  section.classList.toggle("hide-featured", searching || subjectPicked || panelOpen);
+}
       const searchTracker = window.ShopAnalytics?.createSearchTracker("full_catalogue");
       let searchDebounceTimer = null;
   // Search relevance: a query word matches at the start of a word, so
@@ -476,6 +490,7 @@ function updateFeaturedSearching() {
   function applyCatalogueView() {
     const query = searchInput.value.trim().toLowerCase();
     updateFeaturedSearching();
+    syncFeaturedVisibility();
     let list = allData;
     /* Changed-books view: only the books with a queued edit. */
     if (showChangedOnly) {
@@ -553,6 +568,7 @@ searchInput.addEventListener("input", () => {
     const subjectToggle = document.querySelector(".subject-toggle");
     if (subjectToggle) subjectToggle.setAttribute("aria-expanded", "false");
   }
+  syncFeaturedVisibility();
   clearTimeout(searchDebounceTimer);
   searchDebounceTimer = setTimeout(runSearch, 300);
       });
@@ -658,6 +674,7 @@ searchInput.addEventListener("input", () => {
     toggle.addEventListener("click", () => {
       const open = panel.classList.toggle("subject-open");
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      syncFeaturedVisibility();
     });
     const buttons = [];
     function addBtn(id, label, subject) {

@@ -929,6 +929,14 @@ body {
 .featured-section.searching #featured-list .product .show-more { display: none; }
 .featured-section.searching #featured-list .product .price { position: static; margin-top: 4px; }
 
+/* Featured listings hide while searching or browsing subjects (26 Dec 2026):
+   as soon as someone searches or opens "Expand for more", the Featured
+   Listings heading and row go away so the results sit at the top. They
+   come back once the search is cleared, no subject is picked and the
+   panel is closed. */
+.featured-section.hide-featured #featured-header,
+.featured-section.hide-featured #featured-list { display: none; }
+
 /* ---- Opened-item view: photos side by side on desktop, stacked on mobile (Dec 2026) ---- */
 .close-btn.close-btn-bottom {
   border: 2px solid var(--rust);
