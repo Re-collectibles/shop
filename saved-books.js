@@ -790,7 +790,7 @@ function renderSaved(allData) {
     const holdNote = document.createElement("p");
     holdNote.id = "enquiry-hold-note";
     holdNote.className = "enquiry-hold-note";
-    holdNote.textContent = "Once your email is sent, these books are held for you for 1 week.";
+    holdNote.textContent = "Once your email is sent, these books are held for you for 1 week, so no one else can buy them.";
     enquiry.after(holdNote);
   }
   const holdNote = document.getElementById("enquiry-hold-note");

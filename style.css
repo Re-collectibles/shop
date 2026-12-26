@@ -985,24 +985,36 @@ body {
   margin: 0 0 14px;
 }
 
-/* Email enquiry button on the Saved books page */
+/* Email enquiry button on the Saved books page (27 Dec 2026,
+   Malcolm: make it nicer) — rounded, shaded, centred, with an envelope. */
 .enquiry-btn {
-  display: inline-block;
-  margin: 18px 0 8px;
-  padding: 12px 22px;
+  display: block;
+  width: fit-content;
+  margin: 18px auto 8px;
+  padding: 14px 28px;
   background: var(--rust);
   color: var(--cream);
   border: 1px solid var(--rust);
-  border-radius: var(--radius);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .28);
   font-family: var(--font-display);
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 700;
   text-decoration: none;
   cursor: pointer;
+  transition: background .15s ease, box-shadow .15s ease, transform .05s ease;
+}
+.enquiry-btn::before {
+  content: "\2709  ";
 }
 .enquiry-btn:hover {
   background: var(--rust-light);
   color: #fff;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .32);
+}
+.enquiry-btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .3);
 }
 /* Hold note on the Saved books page and under the enquiry button */
 .saved-hold-note {
