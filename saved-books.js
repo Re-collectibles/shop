@@ -801,14 +801,20 @@ function renderSaved(allData) {
     enquiry.style.display = "";
     if (holdNote) holdNote.style.display = "";
     const buildHref = (shown, extra) => {
+      // No Trade Me P numbers in the email (27 Dec 2026, Malcolm): the
+      // visitor just lists the books, with a combined total at the bottom.
+      let total = 0;
       const lines = shown.map((item) => {
         const disc = isDiscountActive() ? discountedPrice(item.start_price) : null;
+        total += (disc !== null ? disc : item.start_price) || 0;
         const price = disc !== null ? formatPrice(disc) + " (discounted with code THANKS10, was " + formatPrice(item.start_price) + ")" : formatPrice(item.start_price);
-        return "- " + (item.title || "Untitled") + " - " + price + " (" + favouriteId(item) + ")";
+        return "- " + (item.title || "Untitled") + " - " + price;
       });
       if (extra) lines.push(extra);
       if (isDiscountActive()) lines.push("- 10% discount applied with code THANKS10");
-      const body = "Kia ora,\r\n\r\nI'm interested in the following books I saved on your website:\r\n\r\n" + lines.join("\r\n") + "\r\n\r\nCould you please let me know the postage cost for these books, or whether pickup from Whanganui is possible?\r\n\r\nThank you,\r\nName: ";
+      lines.push("");
+      lines.push("Total: " + formatPrice(total));
+      const body = "Kia ora,\r\n\r\nI'm interested in the following books I saved on your website:\r\n\r\n" + lines.join("\r\n") + "\r\n\r\nCould you please let me know the postage cost for these books? Pickup from Whanganui is also available.\r\n\r\nThank you,\r\nName: ";
       return "mailto:malcparknz@gmail.com?subject=" + encodeURIComponent("Enquiry about saved books - postage / pickup") + "&body=" + encodeURIComponent(body);
     };
     // Mailto links get unreliable when very long, so trim the list to fit.
