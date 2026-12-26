@@ -591,8 +591,16 @@ searchInput.addEventListener("input", () => {
       });
 
       searchInput.addEventListener("keydown", e => {
-        if (e.key === "Enter" && !e.isComposing) searchTracker?.flush();
+        if (e.key === "Enter" && !e.isComposing) {
+          searchTracker?.flush();
+          // Finished typing: drop focus so the phone keyboard goes away
+          // and the books show (26 Dec 2026).
+          searchInput.blur();
+        }
       });
+      // Tapping the results bubble does the same — it sits right under
+      // the search box, so it is the obvious "done" target.
+      document.getElementById("search-count")?.addEventListener("click", () => searchInput.blur());
 
       document.getElementById("clear-search").addEventListener("click", () => {
         searchTracker?.cancel();
