@@ -1795,7 +1795,7 @@ function openEditQueuePanel() {
   let html = `<h2>My edit list (${q.length})</h2>
     <p class="edit-queue-note">Saved in this browser only. Nothing here is live yet — copy the list and send it to Muse, and the shop is updated from it. Edits marked “Apply to My Products: yes” are applied back to My Products as a whole listing (title, price, description and photos) — only when you say so.</p>`;
   if (!q.length) {
-    html += `<p>No edits queued yet. Turn on “Shop owner” in the footer, open a book and tap “Edit this book”.</p>`;
+    html += `<p>No edits queued yet. Enter the owner code in the code box at the top right, open a book and tap “Edit this book”.</p>`;
   }
   q.forEach((e) => {
     const changes = [];

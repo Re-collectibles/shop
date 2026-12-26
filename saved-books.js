@@ -167,10 +167,10 @@ function saveFavourites(ids) {
    edit queue, same edit form — so an edit made here lands in the same
    list Malcolm copies from the main shop page. Keep in step with
    script.js when the edit form changes.
-   The code box, "Shop owner" footer link and edit-list link live on the
-   main shop page only: owner mode is turned on there, and this page
-   reads the same flag (localStorage is shared across pages on this
-   site). The "See changed books" view also stays on the main shop page:
+   The code box and edit-list link live on the main shop page only:
+   owner mode is turned on there, and this page reads the same flag
+   (localStorage is shared across pages on this site). The "Shop owner"
+   footer link that used to toggle it with no code was removed 25 Dec 2026. The "See changed books" view also stays on the main shop page:
    this page has no catalogue to filter, so the queue panel here has no
    changed-books button — its Test button still turns test mode on, and
    saved rows then show the edited titles and prices. */
@@ -601,7 +601,7 @@ function openEditQueuePanel() {
   let html = `<h2>My edit list (${q.length})</h2>
     <p class="edit-queue-note">Saved in this browser only. Nothing here is live yet — copy the list and send it to Muse, and the shop is updated from it. Edits marked “Apply to My Products: yes” are applied back to My Products as a whole listing (title, price, description and photos) — only when you say so.</p>`;
   if (!q.length) {
-    html += `<p>No edits queued yet. Turn on “Shop owner” in the footer, open a book and tap “Edit this book”.</p>`;
+    html += `<p>No edits queued yet. Enter the owner code in the code box at the top right, open a book and tap “Edit this book”.</p>`;
   }
   q.forEach((e) => {
     const changes = [];
@@ -644,8 +644,6 @@ function openEditQueuePanel() {
 let ownerBannerEl = null;
 let previewBannerEl = null;
 function updateOwnerUI() {
-  const toggle = document.getElementById("owner-toggle");
-  if (toggle) toggle.textContent = isOwnerMode() ? "Shop owner: on" : "Shop owner";
   if (ownerBannerEl) ownerBannerEl.hidden = !isOwnerMode();
   if (previewBannerEl) previewBannerEl.hidden = !isPreviewMode();
   const changedBtn = document.getElementById("preview-changed-btn");
