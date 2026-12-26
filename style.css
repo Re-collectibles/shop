@@ -750,6 +750,10 @@ body.discount-on .price .price-disc {
   /* Mobile: search first, then featured, then catalogue (subject toggle stays
      above them via .subject-panel order:-1). */
   .featured-main .search-wrapper { order: 1; }
+  /* Featured heading after the search (26 Dec 2026): without an order it
+     took order 0 and sat above the search bar on phones; on desktop the
+     DOM order puts the search first. */
+  .featured-main > .section-header { order: 2; }
   .featured-main #featured-list { order: 2; }
   .featured-main .catalogue-block { order: 3; }
 }
@@ -804,8 +808,15 @@ body {
   .top-header {
     padding: 10px 14px 0;
   }
-  /* Mobile header polish (26 Dec 2026): smaller flag so the title has room,
-     tighter stack, code box full width so no dead black space to its right. */
+  /* Mobile header polish (26 Dec 2026): smaller flag so the title has room.
+     Swap (26 Dec, Malcolm's pick): code box small at the top-right corner,
+     big Browse by subject button under the title. The header becomes a
+     wrapping row — title left, code box right on the same row when it fits,
+     info rows full width below. If the title is too wide the code box
+     wraps to its own row, still right-aligned — it never overlaps the
+     title. The subject strip already sits directly under the header
+     (order 2, above the nav), so with the ornament hidden it reads as
+     the button under the title. */
   .flag {
     width: 56px;
   }
@@ -813,14 +824,39 @@ body {
     font-size: 28px;
   }
   .header-inner {
-    gap: 8px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
   }
-  .owner-code-box {
-    width: 100%;
+  .header-flag-title {
+    order: 1;
+  }
+  .header-inner > .owner-code-box {
+    order: 2;
+    width: auto;
+    margin-left: auto;
+    align-self: center;
   }
   .owner-code-box input {
-    flex: 1;
-    width: auto;
+    width: 100px;
+    flex: none;
+  }
+  .header-right {
+    order: 3;
+    flex-basis: 100%;
+  }
+  /* Bigger Browse by subject button (26 Dec 2026): its own styling is
+     injected by script.js, so this higher-specificity override (ID +
+     class) wins over it on phones. */
+  #subject-panel .subject-toggle {
+    font-size: 20px;
+    padding: 8px 0;
+  }
+  /* Hide the small header ornament on phones so the subject button sits
+     directly under the title area with nothing between them. */
+  .header-rule {
+    display: none;
   }
   .site-nav a {
     padding: 8px 12px;
