@@ -1529,3 +1529,13 @@ body {
   font-size: 14px;
   cursor: pointer;
 }
+
+/* Phones: price in flow, not absolute at the card bottom (26 Dec 2026).
+   A wrapped discounted price grew up into "Read more" on narrow cards;
+   in flow it sits below it and cannot overlap. */
+@media (max-width: 600px) {
+  .featured .product .price,
+  #product-list .product .price { position: static; margin-top: 4px; }
+  .featured .product { padding-bottom: 12px; }
+  #product-list .product { padding-bottom: 6px; }
+}
