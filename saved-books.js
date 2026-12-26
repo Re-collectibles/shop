@@ -646,6 +646,12 @@ let previewBannerEl = null;
 function updateOwnerUI() {
   if (ownerBannerEl) ownerBannerEl.hidden = !isOwnerMode();
   if (previewBannerEl) previewBannerEl.hidden = !isPreviewMode();
+  /* The "My edit list" footer link is an owner tool, so it only shows
+     while owner mode is on — in normal mode a visitor sees no trace of it. */
+  const editQueueLink = document.getElementById("edit-queue-link");
+  if (editQueueLink && editQueueLink.parentElement) {
+    editQueueLink.parentElement.hidden = !isOwnerMode();
+  }
   const changedBtn = document.getElementById("preview-changed-btn");
   if (changedBtn && !showChangedOnly) {
     const n = loadEditQueue().length;
