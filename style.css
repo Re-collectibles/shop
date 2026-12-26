@@ -78,9 +78,11 @@ a:hover {
 .privacy-page h1, .privacy-page h2 { font-family: var(--font-display); }
 
 /* ---- Header ---- */
+/* Header same colour as the body (26 Dec 2026, Malcolm): cream
+   background, ink text, so the page reads as one continuous colour. */
 .top-header {
-  background: var(--ink);
-  color: var(--cream);
+  background: var(--cream);
+  color: var(--ink);
   padding: 20px 40px 0;
   position: relative;
   overflow: hidden;
@@ -132,7 +134,7 @@ a:hover {
   font-size: 11px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--gold-light);
+  color: var(--gold);
   margin-bottom: 2px;
 }
 
@@ -140,7 +142,7 @@ a:hover {
   font-family: var(--font-display);
   font-size: 42px;
   font-weight: 700;
-  color: var(--cream);
+  color: var(--ink);
   margin: 0;
   line-height: 1;
   letter-spacing: -0.01em;
@@ -150,7 +152,7 @@ a:hover {
   font-family: var(--font-accent);
   font-style: italic;
   font-size: 18px;
-  color: var(--gold-light);
+  color: var(--gold);
   margin-top: 2px;
 }
 
@@ -183,14 +185,14 @@ a:hover {
 .owner-code-box input {
   width: 150px;
   padding: 6px 9px;
-  border: 1px solid var(--parchment);
+  border: 1px solid var(--gold);
   border-radius: 4px;
-  background: rgba(248,243,232,0.12);
-  color: var(--cream);
+  background: #fff;
+  color: var(--ink);
   font-family: var(--font-body);
   font-size: 13px;
 }
-.owner-code-box input::placeholder { color: rgba(248,243,232,0.6); }
+.owner-code-box input::placeholder { color: rgba(26,18,8,0.45); }
 .owner-code-box button {
   padding: 6px 12px;
   border: 1px solid var(--gold);
@@ -209,16 +211,16 @@ a:hover {
   align-items: center;
   gap: 8px;
   font-size: 13.5px;
-  color: rgba(248,243,232,0.82);
+  color: rgba(26,18,8,0.78);
 }
 
 .header-info-row a {
-  color: var(--gold-light);
+  color: var(--gold);
   border-bottom-color: transparent;
 }
 .header-info-row a:hover {
-  color: #f0c060;
-  border-bottom-color: #f0c060;
+  color: #8a6d1f;
+  border-bottom-color: #8a6d1f;
 }
 
 .info-icon {
@@ -227,14 +229,14 @@ a:hover {
 }
 
 .stock-row {
-  color: var(--cream);
+  color: var(--ink);
   font-weight: 500;
 }
 
 #total-stock {
   font-family: var(--font-display);
   font-size: 13.5px;
-  color: var(--cream);
+  color: var(--ink);
 }
 
 .header-rule {
